@@ -53,10 +53,11 @@ mysql:
     limits: { cpu: 1000m, memory: 640Mi }
 
 mongodb:
-  args: ["--wiredTigerCacheSizeGB", "0.1"]
+  # 0.25 GB is the smallest WiredTiger cache mongod accepts
+  args: ["--wiredTigerCacheSizeGB", "0.25"]
   resources:
-    requests: { cpu: 50m, memory: 128Mi }
-    limits: { cpu: 500m, memory: 384Mi }
+    requests: { cpu: 50m, memory: 192Mi }
+    limits: { cpu: 500m, memory: 512Mi }
 
 rabbitmq:
   resources:
