@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log"
 	"math/rand"
+	"net/url"
 	"os"
 	"strconv"
 	"time"
@@ -180,7 +181,16 @@ func main() {
 	if !ok {
 		amqpHost = "rabbitmq"
 	}
-	amqpUri = fmt.Sprintf("amqp://guest:guest@%s:5672/", amqpHost)
+	// credentials come from the environment (a Kubernetes Secret in the cluster);
+	// guest/guest stays the default so docker compose keeps working
+	amqpUser := getenvDefault("AMQP_USER", "guest")
+	amqpPassword := getenvDefault("AMQP_PASSWORD", "guest")
+	amqpUri = (&url.URL{
+		Scheme: "amqp",
+		User:   url.UserPassword(amqpUser, amqpPassword),
+		Host:   fmt.Sprintf("%s:5672", amqpHost),
+		Path:   "/",
+	}).String()
 
 	// get error threshold from environment
 	errorPercent = 0
@@ -230,4 +240,11 @@ func main() {
 
 	log.Println("Waiting for messages")
 	select {}
+}
+
+func getenvDefault(key string, def string) string {
+	if val, ok := os.LookupEnv(key); ok && val != "" {
+		return val
+	}
+	return def
 }

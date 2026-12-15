@@ -1,36 +1,36 @@
 #
-# Build
+# Build stage
+# The previous build used debian:10, whose package repositories were moved to
+# archive.debian.org in 2024, so "apt-get update" no longer works there.
+# The official Maven image already contains Maven and a Java 8 JDK.
 #
-FROM debian:10 AS build
-
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends \
-        ca-certificates-java \
-        maven && \
-    apt-get clean && \
-    rm -rf /var/lib/apt/lists/* && \
-    update-ca-certificates -f
+FROM maven:3.9-eclipse-temurin-8 AS build
 
 WORKDIR /opt/shipping
 
 COPY pom.xml /opt/shipping/
-RUN mvn dependency:resolve
+RUN mvn -q dependency:resolve
 COPY src /opt/shipping/src/
-RUN mvn package
+RUN mvn -q package
 
 #
-# Run
+# Run stage: Java 8 runtime only (Spring Boot 2.3 targets Java 8)
 #
-FROM openjdk:8-jdk
+FROM eclipse-temurin:8-jre
 
 EXPOSE 8080
 
 WORKDIR /opt/shipping
 
-ENV CART_ENDPOINT=cart:8080
-ENV DB_HOST=mysql
+ENV CART_ENDPOINT=cart:8080 \
+    DB_HOST=mysql \
+    JAVA_OPTS="-Xmn256m -Xmx768m"
 
 COPY --from=build /opt/shipping/target/shipping-1.0.jar shipping.jar
 
-CMD [ "java", "-Xmn256m", "-Xmx768m", "-jar", "shipping.jar" ]
+# Run as an unprivileged user
+RUN useradd --uid 10001 --no-create-home shipping
+USER 10001
 
+# JAVA_OPTS can be overridden per environment (the Helm chart sets a smaller heap)
+CMD ["sh", "-c", "exec java $JAVA_OPTS -jar shipping.jar"]

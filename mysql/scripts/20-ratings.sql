@@ -11,6 +11,6 @@ CREATE TABLE ratings (
 ) ENGINE=InnoDB;
 
 
-GRANT ALL ON ratings.* TO 'ratings'@'%'
-IDENTIFIED BY 'iloveit';
+-- The 'ratings' user is created in 21-ratings-user.sh so its password
+-- can come from an environment variable instead of this file.
 

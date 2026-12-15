@@ -21,9 +21,16 @@ public class JpaConfig {
 
         bob.driverClassName("com.mysql.jdbc.Driver");
         bob.url(JDBC_URL);
-        bob.username("shipping");
-        bob.password("secret");
+        // Credentials come from the environment (a Kubernetes Secret in the cluster).
+        // The old hard-coded values remain as defaults so docker compose still works.
+        bob.username(getenvOrDefault("DB_USER", "shipping"));
+        bob.password(getenvOrDefault("DB_PASSWORD", "secret"));
 
         return bob.build();
+    }
+
+    private static String getenvOrDefault(String key, String def) {
+        String val = System.getenv(key);
+        return (val == null || val.isEmpty()) ? def : val;
     }
 }
