@@ -44,6 +44,9 @@ spec:
         - name: rabbitmq
           image: {{ .Values.rabbitmq.image }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # The Erlang VM sizes its port table from the open-file limit; with the
+          # very high default of containerd it fails at start-up, so lower it.
+          command: ["sh", "-c", "ulimit -n 65536 && exec docker-entrypoint.sh rabbitmq-server"]
           env:
             # replaces the default guest/guest account on first start
             - name: RABBITMQ_DEFAULT_USER

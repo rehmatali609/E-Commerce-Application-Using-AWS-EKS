@@ -41,6 +41,10 @@ spec:
         - name: mysql
           image: {{ include "robot-shop.image" (list . "mysql-db") }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          # MySQL 5.7 allocates memory per possible open file. Container runtimes
+          # such as containerd allow about a billion, which makes mysqld exhaust
+          # memory and exit at start-up, so the limit is lowered first.
+          command: ["sh", "-c", "ulimit -n 65536 && exec docker-entrypoint.sh \"$@\"", "--", "mysqld"]
           args:
             # set the data directory explicitly so it is always on the volume,
             # whatever the base image's my.cnf says
