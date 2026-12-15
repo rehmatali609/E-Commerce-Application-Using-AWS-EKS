@@ -1,7 +1,10 @@
 #
 # Build the app
 #
-FROM php:7.4-apache
+# PHP 7.4 is end-of-life and its Debian 11 base no longer installs packages
+# reliably (apt 404s seen in CI on 2026-12-15). PHP 8.2 on Debian 12 is
+# supported; the ratings code was tested on PHP 8.3 before this change.
+FROM php:8.2-apache
 
 RUN apt-get update && apt-get install -yqq unzip libzip-dev \
     && docker-php-ext-install pdo_mysql opcache zip
