@@ -1,6 +1,6 @@
 # MySQL: cities data for shipping and the ratings database.
 # StatefulSet + PersistentVolumeClaim so data survives pod restarts.
-# The image's datadir is /data/mysql, so the volume is mounted at /data.
+# The data directory is /data/mysql, on the volume mounted at /data.
 {{- $secret := include "robot-shop.secretName" . }}
 apiVersion: v1
 kind: Service
@@ -41,10 +41,13 @@ spec:
         - name: mysql
           image: {{ include "robot-shop.image" (list . "mysql-db") }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
-          {{- with .Values.mysql.args }}
           args:
+            # set the data directory explicitly so it is always on the volume,
+            # whatever the base image's my.cnf says
+            - --datadir=/data/mysql
+            {{- with .Values.mysql.args }}
             {{- toYaml . | nindent 12 }}
-          {{- end }}
+            {{- end }}
           env:
             - name: MYSQL_ROOT_PASSWORD
               valueFrom:

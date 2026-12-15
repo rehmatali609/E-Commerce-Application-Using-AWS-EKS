@@ -83,7 +83,14 @@ jobs:
       - name: Build all images with docker compose
         run: |
           cp .env.example .env
-          docker compose build
+          # build services one by one so a single failure does not hide others
+          failed=""
+          for svc in $(docker compose config --services); do
+            echo "::group::build $svc"
+            docker compose build "$svc" || failed="$failed $svc"
+            echo "::endgroup::"
+          done
+          if [ -n "$failed" ]; then echo "::error::Image builds failed:$failed"; exit 1; fi
           docker images "${REPO}/*" --format '{{.Repository}}:{{.Tag}}  {{.Size}}' | tee image-sizes.txt
 
       - name: Scan images with Trivy (report only)
