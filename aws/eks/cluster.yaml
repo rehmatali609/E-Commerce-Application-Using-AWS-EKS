@@ -1,0 +1,51 @@
+# eksctl cluster definition for the Robot Shop project.
+#   Create:  eksctl create cluster -f aws/eks/cluster.yaml
+#   Delete:  eksctl delete cluster -f aws/eks/cluster.yaml --disable-nodegroup-eviction
+#
+# Cost notes (us-east-1, approximate): control plane 0.10 USD/hour,
+# each t3.medium about 0.042 USD/hour. NAT gateway is disabled (saves about
+# 1.10 USD/day) by putting the nodes in public subnets.
+# The Kubernetes version is left to eksctl's default (a current, standard-support
+# version) to avoid the 6x extended-support price of old versions.
+apiVersion: eksctl.io/v1alpha5
+kind: ClusterConfig
+
+metadata:
+  name: robot-shop
+  region: us-east-1
+  tags:
+    project: robot-shop
+
+vpc:
+  nat:
+    gateway: Disable
+
+iam:
+  # IAM OIDC provider: needed for IAM Roles for Service Accounts (IRSA)
+  withOIDC: true
+  serviceAccounts:
+    - metadata:
+        name: aws-load-balancer-controller
+        namespace: kube-system
+      wellKnownPolicies:
+        awsLoadBalancerController: true
+
+addons:
+  - name: vpc-cni
+  - name: coredns
+  - name: kube-proxy
+  - name: aws-ebs-csi-driver
+    wellKnownPolicies:
+      ebsCSIController: true
+
+managedNodeGroups:
+  - name: standard
+    instanceType: t3.medium
+    desiredCapacity: 2
+    minSize: 2
+    maxSize: 3
+    volumeSize: 20
+    volumeType: gp3
+    privateNetworking: false
+    tags:
+      project: robot-shop

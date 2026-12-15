@@ -1,0 +1,114 @@
+{{- /*
+One Deployment (and, when the service listens on a port, one ClusterIP
+Service) for each stateless application service listed under .Values.services.
+*/ -}}
+{{- $root := . }}
+{{- $secret := include "robot-shop.secretName" . }}
+{{- range $name, $svc := .Values.services }}
+{{- $autoscaled := and $root.Values.autoscaling.enabled $svc.hpa.enabled }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+  labels:
+    service: {{ $name }}
+    {{- include "robot-shop.labels" $root | nindent 4 }}
+spec:
+  {{- if not $autoscaled }}
+  replicas: {{ $svc.replicas }}
+  {{- end }}
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      service: {{ $name }}
+  template:
+    metadata:
+      labels:
+        service: {{ $name }}
+        {{- include "robot-shop.labels" $root | nindent 8 }}
+    spec:
+      {{- include "robot-shop.podCommon" $root | nindent 6 }}
+      containers:
+        - name: {{ $name }}
+          image: {{ include "robot-shop.image" (list $root $name) }}
+          imagePullPolicy: {{ $root.Values.image.pullPolicy }}
+          env:
+            {{- if eq $name "shipping" }}
+            - name: JAVA_OPTS
+              value: {{ $svc.javaOpts | quote }}
+            - name: DB_USER
+              value: shipping
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $secret }}, key: shipping-db-password }
+            {{- end }}
+            {{- if eq $name "ratings" }}
+            - name: APP_ENV
+              value: prod
+            - name: PDO_USER
+              value: ratings
+            - name: PDO_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $secret }}, key: ratings-db-password }
+            {{- end }}
+            {{- if or (eq $name "payment") (eq $name "dispatch") }}
+            - name: AMQP_USER
+              valueFrom:
+                secretKeyRef: { name: {{ $secret }}, key: rabbitmq-user }
+            - name: AMQP_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $secret }}, key: rabbitmq-password }
+            {{- end }}
+            {{- if and (eq $name "payment") $svc.gateway }}
+            - name: PAYMENT_GATEWAY
+              value: {{ $svc.gateway | quote }}
+            {{- end }}
+          {{- if $svc.port }}
+          ports:
+            - name: http
+              containerPort: {{ $svc.port }}
+          # startupProbe: gives slow starters time before liveness checks begin
+          startupProbe:
+            httpGet: { path: {{ $svc.healthPath }}, port: http }
+            periodSeconds: 10
+            failureThreshold: {{ div (default 120 $svc.startupSeconds) 10 }}
+          # readinessProbe: only send traffic to pods that answer their health check
+          readinessProbe:
+            httpGet: { path: {{ $svc.healthPath }}, port: http }
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          # livenessProbe: restart a pod that stops answering
+          livenessProbe:
+            httpGet: { path: {{ $svc.healthPath }}, port: http }
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          {{- end }}
+          resources:
+            {{- toYaml $svc.resources | nindent 12 }}
+{{- if $svc.port }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    service: {{ $name }}
+    {{- include "robot-shop.labels" $root | nindent 4 }}
+spec:
+  {{- if eq $name "web" }}
+  type: {{ $root.Values.web.service.type }}
+  {{- end }}
+  selector:
+    service: {{ $name }}
+  ports:
+    - name: http
+      port: {{ $svc.port }}
+      targetPort: http
+      {{- if and (eq $name "web") (eq $root.Values.web.service.type "NodePort") $root.Values.web.service.nodePort }}
+      nodePort: {{ $root.Values.web.service.nodePort }}
+      {{- end }}
+{{- end }}
+{{- end }}

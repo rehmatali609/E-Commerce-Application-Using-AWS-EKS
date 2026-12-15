@@ -1,0 +1,166 @@
+# Continuous integration for Robot Shop.
+#
+# Every push and pull request:
+#   1. lint      - static checks of code, scripts and the Helm chart
+#   2. build-test- builds all images, scans them with Trivy, deploys them to a
+#                  throw-away kind cluster on the GitHub runner, then runs the
+#                  end-to-end smoke test and the persistence test
+# Pushes to main additionally publish the tested images to GitHub Container
+# Registry (ghcr.io), tagged with the commit SHA.
+#
+# No cloud credentials are needed. AWS deployment lives in deploy-eks.yml.
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+    paths-ignore: ["docs/**", "legacy/**", "screenshots/**", "**/*.md"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  REPO: robot-shop
+  TAG: ci
+  KIND_VERSION: v0.33.0
+  HELM_VERSION: v3.22.2
+  TRIVY_VERSION: 0.77.0
+  KUBECONFORM_VERSION: v0.6.7
+
+jobs:
+  lint:
+    name: Lint code, scripts and chart
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v5.1.0
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Syntax check service code
+        run: |
+          for f in cart/server.js catalogue/server.js user/server.js; do node --check "$f"; done
+          python3 -m py_compile payment/payment.py payment/rabbitmq.py
+          php -l ratings/html/src/Kernel.php
+          (cd dispatch && go vet ./...)
+
+      - name: Shellcheck test scripts
+        run: shellcheck scripts/*.sh
+
+      - name: Helm lint (local and EKS profiles)
+        run: |
+          helm lint helm/robot-shop -f helm/robot-shop/values-local.yaml
+          helm lint helm/robot-shop -f helm/robot-shop/values-eks.yaml \
+            --set image.registry=123456789012.dkr.ecr.us-east-1.amazonaws.com/robot-shop --set image.tag=lint
+
+      - name: Validate rendered manifests against the Kubernetes schema
+        run: |
+          curl -sSL "https://github.com/yannh/kubeconform/releases/download/${KUBECONFORM_VERSION}/kubeconform-linux-amd64.tar.gz" | tar xz kubeconform
+          helm template rs helm/robot-shop -f helm/robot-shop/values-local.yaml > local.yaml
+          helm template rs helm/robot-shop -f helm/robot-shop/values-eks.yaml \
+            --set image.registry=123456789012.dkr.ecr.us-east-1.amazonaws.com/robot-shop --set image.tag=lint > eks.yaml
+          ./kubeconform -strict -summary local.yaml eks.yaml
+
+  build-test:
+    name: Build, scan, deploy to kind and test
+    needs: lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      packages: write          # only used by the publish step on main
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Build all images with docker compose
+        run: |
+          cp .env.example .env
+          docker compose build
+          docker images "${REPO}/*" --format '{{.Repository}}:{{.Tag}}  {{.Size}}' | tee image-sizes.txt
+
+      - name: Scan images with Trivy (report only)
+        run: |
+          mkdir -p reports/trivy
+          for img in $(docker images "${REPO}/*" --format '{{.Repository}}:{{.Tag}}'); do
+            name=$(basename "${img%%:*}")
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$HOME/.cache/trivy:/root/.cache/" \
+              "aquasec/trivy:${TRIVY_VERSION}" image --quiet --scanners vuln \
+              --severity HIGH,CRITICAL --ignore-unfixed --format table "$img" \
+              > "reports/trivy/${name}.txt" || true
+            echo "$name: $(grep -c 'CRITICAL' "reports/trivy/${name}.txt" || true) lines mention CRITICAL"
+          done
+
+      - name: Create kind cluster
+        uses: helm/kind-action@v1.15.2
+        with:
+          version: ${{ env.KIND_VERSION }}
+          config: kind/kind-config.yaml
+          cluster_name: robot-shop
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v5.1.0
+        with:
+          version: ${{ env.HELM_VERSION }}
+
+      - name: Load images into kind
+        run: |
+          for img in $(docker images "${REPO}/*" --format '{{.Repository}}:{{.Tag}}'); do
+            kind load docker-image "$img" --name robot-shop
+          done
+
+      - name: Install the chart (local profile)
+        run: |
+          start=$(date +%s)
+          helm upgrade --install robot-shop helm/robot-shop -n robot-shop --create-namespace \
+            -f helm/robot-shop/values-local.yaml \
+            --set image.registry="${REPO}" --set image.tag="${TAG}" \
+            --wait --timeout 15m
+          echo "Deployment became ready in $(( $(date +%s) - start )) seconds" | tee reports/deploy-time.txt
+          kubectl get pods,svc,pvc -n robot-shop -o wide | tee reports/kubectl-get.txt
+
+      - name: Smoke test (health of every service + one full purchase)
+        run: scripts/smoke-test.sh http://localhost:8080 | tee reports/smoke-test.txt
+
+      - name: Persistence test (delete database pods, check data survives)
+        run: scripts/persistence-test.sh http://localhost:8080 robot-shop | tee reports/persistence-test.txt
+
+      - name: Collect diagnostics
+        if: always()
+        run: |
+          mkdir -p reports
+          kubectl get pods -n robot-shop -o wide > reports/pods-final.txt 2>&1 || true
+          kubectl describe pods -n robot-shop > reports/describe-pods.txt 2>&1 || true
+          kubectl get events -n robot-shop --sort-by=.lastTimestamp > reports/events.txt 2>&1 || true
+          for p in $(kubectl get pods -n robot-shop -o name 2>/dev/null); do
+            kubectl logs -n robot-shop "$p" --all-containers --tail=200 > "reports/log-${p#pod/}.txt" 2>&1 || true
+          done
+          cp image-sizes.txt reports/ 2>/dev/null || true
+
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: ci-evidence-${{ github.sha }}
+          path: reports/
+          retention-days: 30
+
+      - name: Publish images to GitHub Container Registry (main only)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          for img in $(docker images "${REPO}/*" --format '{{.Repository}}:{{.Tag}}'); do
+            name=$(basename "${img%%:*}")
+            for t in "${GITHUB_SHA::7}" latest; do
+              docker tag "$img" "ghcr.io/${owner}/robot-shop/${name}:${t}"
+              docker push "ghcr.io/${owner}/robot-shop/${name}:${t}"
+            done
+          done

@@ -1,0 +1,20 @@
+Robot Shop is deploying into namespace "{{ .Release.Namespace }}".
+
+Watch the pods start (MySQL's first start imports data and takes a few minutes):
+  kubectl get pods -n {{ .Release.Namespace }} -w
+
+{{- if eq .Values.web.service.type "NodePort" }}
+
+Open the shop (kind maps NodePort {{ .Values.web.service.nodePort }} to the host):
+  http://localhost:8080
+{{- end }}
+{{- if .Values.ingress.enabled }}
+
+Find the Application Load Balancer address:
+  kubectl get ingress robot-shop -n {{ .Release.Namespace }}
+{{- end }}
+{{- if .Values.autoscaling.enabled }}
+
+Autoscalers (need metrics-server):
+  kubectl get hpa -n {{ .Release.Namespace }}
+{{- end }}

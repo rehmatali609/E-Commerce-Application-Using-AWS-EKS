@@ -1,0 +1,12 @@
+apiVersion: v2
+name: robot-shop
+description: >-
+  Stan's Robot Shop microservices e-commerce application, packaged for local
+  Kubernetes (kind) and Amazon EKS with persistence, probes, secrets,
+  autoscaling and ingress. Based on the open-source instana/robot-shop project.
+type: application
+version: 2.0.0
+appVersion: "2.1.0"
+home: https://github.com/rehmatali609/E-Commerce-Application-Using-AWS-EKS
+sources:
+  - https://github.com/instana/robot-shop

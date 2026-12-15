@@ -1,0 +1,36 @@
+# Amazon EKS profile. Used together with values.yaml:
+#
+#   helm upgrade --install robot-shop ./helm/robot-shop -n robot-shop `
+#     --create-namespace -f ./helm/robot-shop/values-eks.yaml `
+#     --set image.registry=<account-id>.dkr.ecr.us-east-1.amazonaws.com/robot-shop `
+#     --set image.tag=<git-commit-sha>
+#
+# The registry and tag are passed on the command line (by the CI pipeline)
+# so no account ID is stored in the repository.
+
+image:
+  registry: ""                  # set with --set image.registry=...
+  tag: ""                       # set with --set image.tag=...
+  pullPolicy: IfNotPresent
+
+# gp3 StorageClass created by the chart's storageclass template on EKS
+persistence:
+  storageClassName: gp3
+  createGp3StorageClass: true
+
+autoscaling:
+  enabled: true                 # needs metrics-server (installed by scripts/eks-up.ps1)
+
+web:
+  service:
+    type: ClusterIP
+
+# Public Application Load Balancer through the AWS Load Balancer Controller
+ingress:
+  enabled: true
+  className: alb
+  annotations:
+    alb.ingress.kubernetes.io/scheme: internet-facing
+    alb.ingress.kubernetes.io/target-type: ip
+    alb.ingress.kubernetes.io/healthcheck-path: /
+    alb.ingress.kubernetes.io/tags: project=robot-shop

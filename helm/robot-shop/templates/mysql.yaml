@@ -1,0 +1,93 @@
+# MySQL: cities data for shipping and the ratings database.
+# StatefulSet + PersistentVolumeClaim so data survives pod restarts.
+# The image's datadir is /data/mysql, so the volume is mounted at /data.
+{{- $secret := include "robot-shop.secretName" . }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql
+  labels:
+    service: mysql
+    {{- include "robot-shop.labels" . | nindent 4 }}
+spec:
+  selector:
+    service: mysql
+  ports:
+    - name: mysql
+      port: 3306
+      targetPort: mysql
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mysql
+  labels:
+    service: mysql
+    {{- include "robot-shop.labels" . | nindent 4 }}
+spec:
+  serviceName: mysql
+  replicas: 1
+  selector:
+    matchLabels:
+      service: mysql
+  template:
+    metadata:
+      labels:
+        service: mysql
+        {{- include "robot-shop.labels" . | nindent 8 }}
+    spec:
+      {{- include "robot-shop.podCommon" . | nindent 6 }}
+      containers:
+        - name: mysql
+          image: {{ include "robot-shop.image" (list . "mysql-db") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.mysql.args }}
+          args:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          env:
+            - name: MYSQL_ROOT_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $secret }}, key: mysql-root-password }
+            # password of the "shipping" user that the image creates (MYSQL_USER)
+            - name: MYSQL_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $secret }}, key: shipping-db-password }
+            # read by mysql/scripts/21-ratings-user.sh on first start
+            - name: RATINGS_DB_PASSWORD
+              valueFrom:
+                secretKeyRef: { name: {{ $secret }}, key: ratings-db-password }
+          ports:
+            - name: mysql
+              containerPort: 3306
+          # First start imports the cities data, which takes a few minutes
+          startupProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 --silent"]
+            periodSeconds: 10
+            failureThreshold: 60
+          readinessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 --silent"]
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["sh", "-c", "mysqladmin ping -h 127.0.0.1 --silent"]
+            periodSeconds: 20
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.mysql.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- include "robot-shop.storageClass" . | nindent 8 }}
+        resources:
+          requests:
+            storage: {{ .Values.mysql.storage }}

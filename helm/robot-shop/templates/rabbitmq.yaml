@@ -1,0 +1,84 @@
+# RabbitMQ: "orders" queue between payment (publisher) and dispatch (consumer).
+# A StatefulSet keeps the pod name (rabbitmq-0), which RabbitMQ uses as its
+# node name, stable across restarts so its data directory stays valid.
+{{- $secret := include "robot-shop.secretName" . }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: rabbitmq
+  labels:
+    service: rabbitmq
+    {{- include "robot-shop.labels" . | nindent 4 }}
+spec:
+  selector:
+    service: rabbitmq
+  ports:
+    - name: amqp
+      port: 5672
+      targetPort: amqp
+    - name: management
+      port: 15672
+      targetPort: management
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: rabbitmq
+  labels:
+    service: rabbitmq
+    {{- include "robot-shop.labels" . | nindent 4 }}
+spec:
+  serviceName: rabbitmq
+  replicas: 1
+  selector:
+    matchLabels:
+      service: rabbitmq
+  template:
+    metadata:
+      labels:
+        service: rabbitmq
+        {{- include "robot-shop.labels" . | nindent 8 }}
+    spec:
+      {{- include "robot-shop.podCommon" . | nindent 6 }}
+      containers:
+        - name: rabbitmq
+          image: {{ .Values.rabbitmq.image }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            # replaces the default guest/guest account on first start
+            - name: RABBITMQ_DEFAULT_USER
+              valueFrom:
+                secretKeyRef: { name: {{ $secret }}, key: rabbitmq-user }
+            - name: RABBITMQ_DEFAULT_PASS
+              valueFrom:
+                secretKeyRef: { name: {{ $secret }}, key: rabbitmq-password }
+          ports:
+            - name: amqp
+              containerPort: 5672
+            - name: management
+              containerPort: 15672
+          startupProbe:
+            tcpSocket: { port: amqp }
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            tcpSocket: { port: amqp }
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: { port: amqp }
+            periodSeconds: 30
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.rabbitmq.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/rabbitmq
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- include "robot-shop.storageClass" . | nindent 8 }}
+        resources:
+          requests:
+            storage: {{ .Values.rabbitmq.storage }}

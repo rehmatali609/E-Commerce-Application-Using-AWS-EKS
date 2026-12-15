@@ -1,0 +1,63 @@
+# Local profile: single-node kind cluster on an 8 GB Windows laptop.
+# Docker Desktop has roughly 4.5 GB available, so memory requests are reduced
+# and only one replica of each service runs.
+#
+#   helm upgrade --install robot-shop ./helm/robot-shop -n robot-shop `
+#     --create-namespace -f ./helm/robot-shop/values-local.yaml
+
+image:
+  registry: robot-shop
+  tag: local
+  pullPolicy: IfNotPresent      # images are loaded with "kind load", never pulled
+
+web:
+  service:
+    type: NodePort
+    nodePort: 30080             # kind maps this to http://localhost:8080
+
+# kind's default StorageClass ("standard", local-path) backs the PVCs
+persistence:
+  storageClassName: ""
+
+autoscaling:
+  enabled: false                # HPA experiments run on EKS
+
+services:
+  web:
+    resources:
+      requests: { cpu: 50m, memory: 24Mi }
+  catalogue:
+    resources:
+      requests: { cpu: 50m, memory: 48Mi }
+  user:
+    resources:
+      requests: { cpu: 50m, memory: 48Mi }
+  cart:
+    resources:
+      requests: { cpu: 50m, memory: 48Mi }
+  payment:
+    resources:
+      requests: { cpu: 50m, memory: 48Mi }
+  ratings:
+    resources:
+      requests: { cpu: 50m, memory: 48Mi }
+  shipping:
+    javaOpts: "-Xmn64m -Xmx256m"
+    resources:
+      requests: { cpu: 100m, memory: 320Mi }
+      limits: { cpu: 1000m, memory: 512Mi }
+
+mysql:
+  resources:
+    requests: { cpu: 100m, memory: 256Mi }
+    limits: { cpu: 1000m, memory: 640Mi }
+
+mongodb:
+  args: ["--wiredTigerCacheSizeGB", "0.1"]
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 384Mi }
+
+rabbitmq:
+  resources:
+    requests: { cpu: 50m, memory: 128Mi }

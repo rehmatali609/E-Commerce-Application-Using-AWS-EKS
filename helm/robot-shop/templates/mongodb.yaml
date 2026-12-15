@@ -1,0 +1,75 @@
+# MongoDB: product catalogue and user accounts.
+# StatefulSet + PersistentVolumeClaim mounted at mongod's data directory.
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongodb
+  labels:
+    service: mongodb
+    {{- include "robot-shop.labels" . | nindent 4 }}
+spec:
+  selector:
+    service: mongodb
+  ports:
+    - name: mongodb
+      port: 27017
+      targetPort: mongodb
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: mongodb
+  labels:
+    service: mongodb
+    {{- include "robot-shop.labels" . | nindent 4 }}
+spec:
+  serviceName: mongodb
+  replicas: 1
+  selector:
+    matchLabels:
+      service: mongodb
+  template:
+    metadata:
+      labels:
+        service: mongodb
+        {{- include "robot-shop.labels" . | nindent 8 }}
+    spec:
+      {{- include "robot-shop.podCommon" . | nindent 6 }}
+      containers:
+        - name: mongodb
+          image: {{ include "robot-shop.image" (list . "mongodb") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          {{- with .Values.mongodb.args }}
+          args:
+            {{- toYaml . | nindent 12 }}
+          {{- end }}
+          ports:
+            - name: mongodb
+              containerPort: 27017
+          # The seed scripts run against a temporary localhost-only server, so
+          # the TCP check only passes once the real server is listening.
+          startupProbe:
+            tcpSocket: { port: mongodb }
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            tcpSocket: { port: mongodb }
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket: { port: mongodb }
+            periodSeconds: 20
+            failureThreshold: 3
+          resources:
+            {{- toYaml .Values.mongodb.resources | nindent 12 }}
+          volumeMounts:
+            - name: data
+              mountPath: /data/db
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        {{- include "robot-shop.storageClass" . | nindent 8 }}
+        resources:
+          requests:
+            storage: {{ .Values.mongodb.storage }}

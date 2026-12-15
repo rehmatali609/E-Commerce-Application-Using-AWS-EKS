@@ -1,0 +1,86 @@
+# Deploy to Amazon EKS. DISABLED until the AWS account is available again.
+#
+# How it authenticates: GitHub's OIDC token is exchanged for short-lived AWS
+# credentials of an IAM role (aws/iam/github-oidc-trust-policy.json). No AWS
+# access keys are stored in GitHub.
+#
+# To enable later:
+#   1. Create the IAM role from aws/iam/ and the ECR repositories.
+#   2. Repository settings > Secrets and variables > Actions:
+#        secret   AWS_ROLE_ARN      = arn:aws:iam::<account-id>:role/robot-shop-github-deploy
+#        variable AWS_REGION        = us-east-1
+#        variable EKS_CLUSTER       = robot-shop
+#        variable ENABLE_AWS_DEPLOY = true
+#   3. Run this workflow from the Actions tab (it never runs on its own).
+name: Deploy to EKS
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write              # required to request the OIDC token
+
+concurrency:
+  group: deploy-eks
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build, push to ECR and helm upgrade
+    if: vars.ENABLE_AWS_DEPLOY == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      AWS_REGION: ${{ vars.AWS_REGION }}
+      EKS_CLUSTER: ${{ vars.EKS_CLUSTER }}
+      REPO: robot-shop
+      TAG: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7.0.1
+
+      - name: Configure AWS credentials (OIDC, no stored keys)
+        uses: aws-actions/configure-aws-credentials@v6.3.3
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Log in to Amazon ECR
+        id: ecr
+        uses: aws-actions/amazon-ecr-login@v2.2.1
+
+      - name: Build images
+        run: |
+          cp .env.example .env
+          REPO="${REPO}" TAG="${TAG}" docker compose build
+
+      - name: Push images to ECR (tag = commit SHA)
+        run: |
+          registry="${{ steps.ecr.outputs.registry }}/robot-shop"
+          for img in $(docker images "${REPO}/*" --format '{{.Repository}}:{{.Tag}}' | grep ":${TAG}$"); do
+            name=$(basename "${img%%:*}")
+            docker tag "$img" "${registry}/${name}:${TAG}"
+            docker push "${registry}/${name}:${TAG}"
+          done
+          echo "REGISTRY=${registry}" >> "$GITHUB_ENV"
+
+      - name: Set up Helm
+        uses: azure/setup-helm@v5.1.0
+        with:
+          version: v3.22.2
+
+      - name: Deploy with Helm (rolls back automatically on failure)
+        run: |
+          aws eks update-kubeconfig --name "${EKS_CLUSTER}" --region "${AWS_REGION}"
+          helm upgrade --install robot-shop helm/robot-shop -n robot-shop --create-namespace \
+            -f helm/robot-shop/values-eks.yaml \
+            --set image.registry="${REGISTRY}" --set image.tag="${TAG}" \
+            --atomic --wait --timeout 15m
+
+      - name: Verify rollout and run the smoke test through the ALB
+        run: |
+          for d in $(kubectl get deploy -n robot-shop -o name); do kubectl rollout status -n robot-shop "$d" --timeout=5m; done
+          host=$(kubectl get ingress robot-shop -n robot-shop -o jsonpath='{.status.loadBalancer.ingress[0].hostname}')
+          echo "ALB: http://${host}"
+          for _ in $(seq 1 30); do curl -fsS "http://${host}/" > /dev/null && break; sleep 10; done
+          scripts/smoke-test.sh "http://${host}"

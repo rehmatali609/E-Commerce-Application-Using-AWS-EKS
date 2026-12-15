@@ -1,0 +1,38 @@
+{{- /*
+HorizontalPodAutoscaler (autoscaling/v2) for every service whose hpa.enabled
+is true, when autoscaling.enabled is true. Scales on average CPU use as a
+percentage of the pod's CPU request, so requests must be set (they are).
+*/ -}}
+{{- if .Values.autoscaling.enabled }}
+{{- $root := . }}
+{{- range $name, $svc := .Values.services }}
+{{- if $svc.hpa.enabled }}
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: {{ $name }}
+  labels:
+    service: {{ $name }}
+    {{- include "robot-shop.labels" $root | nindent 4 }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ $name }}
+  minReplicas: {{ $svc.hpa.minReplicas }}
+  maxReplicas: {{ $svc.hpa.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: {{ $svc.hpa.targetCPU }}
+  behavior:
+    scaleDown:
+      # wait 2 minutes of low load before removing pods (default is 5)
+      stabilizationWindowSeconds: 120
+{{- end }}
+{{- end }}
+{{- end }}

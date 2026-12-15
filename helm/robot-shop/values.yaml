@@ -1,0 +1,160 @@
+# Default values for the robot-shop chart.
+# These defaults suit a small EKS node group (t3.medium). Environment-specific
+# overrides live in values-local.yaml (kind on an 8 GB laptop) and
+# values-eks.yaml (Amazon EKS).
+
+# ---------------------------------------------------------------------------
+# Container images
+# Image name = <registry>/<prefix><service>:<tag>, e.g. robot-shop/rs-cart:local
+# For ECR: registry = <account-id>.dkr.ecr.<region>.amazonaws.com/robot-shop
+# ---------------------------------------------------------------------------
+image:
+  registry: robot-shop
+  prefix: rs-
+  tag: local
+  pullPolicy: IfNotPresent
+
+# ServiceAccount used by every pod. It gets no Kubernetes API permissions and
+# its token is not mounted, because none of the services call the API.
+serviceAccount:
+  create: true
+  name: robot-shop
+
+# ---------------------------------------------------------------------------
+# Credentials
+# If existingSecret is empty the chart creates a Secret with random passwords
+# on first install and keeps them on upgrades. Never put real passwords here.
+# ---------------------------------------------------------------------------
+secrets:
+  existingSecret: ""
+
+# ---------------------------------------------------------------------------
+# Stateless application services (Deployments + ClusterIP Services)
+# ---------------------------------------------------------------------------
+services:
+  web:
+    replicas: 1
+    port: 8080
+    healthPath: /
+    resources:
+      requests: { cpu: 100m, memory: 32Mi }
+      limits: { cpu: 500m, memory: 128Mi }
+    hpa: { enabled: true, minReplicas: 1, maxReplicas: 4, targetCPU: 50 }
+  catalogue:
+    replicas: 1
+    port: 8080
+    healthPath: /health
+    resources:
+      requests: { cpu: 100m, memory: 64Mi }
+      limits: { cpu: 500m, memory: 192Mi }
+    hpa: { enabled: true, minReplicas: 1, maxReplicas: 4, targetCPU: 50 }
+  user:
+    replicas: 1
+    port: 8080
+    healthPath: /health
+    resources:
+      requests: { cpu: 100m, memory: 64Mi }
+      limits: { cpu: 500m, memory: 192Mi }
+    hpa: { enabled: true, minReplicas: 1, maxReplicas: 4, targetCPU: 50 }
+  cart:
+    replicas: 1
+    port: 8080
+    healthPath: /health
+    resources:
+      requests: { cpu: 100m, memory: 64Mi }
+      limits: { cpu: 500m, memory: 192Mi }
+    hpa: { enabled: true, minReplicas: 1, maxReplicas: 4, targetCPU: 50 }
+  payment:
+    replicas: 1
+    port: 8080
+    healthPath: /health
+    # Alternative pseudo payment gateway URL (empty = service default)
+    gateway: ""
+    resources:
+      requests: { cpu: 100m, memory: 64Mi }
+      limits: { cpu: 500m, memory: 192Mi }
+    hpa: { enabled: true, minReplicas: 1, maxReplicas: 4, targetCPU: 50 }
+  shipping:
+    replicas: 1
+    port: 8080
+    healthPath: /health
+    # JVM heap is sized to fit inside the memory limit
+    javaOpts: "-Xmn128m -Xmx384m"
+    startupSeconds: 300
+    resources:
+      requests: { cpu: 100m, memory: 448Mi }
+      limits: { cpu: 1000m, memory: 640Mi }
+    hpa: { enabled: false }
+  ratings:
+    replicas: 1
+    port: 80
+    healthPath: /_health
+    resources:
+      requests: { cpu: 100m, memory: 64Mi }
+      limits: { cpu: 500m, memory: 192Mi }
+    hpa: { enabled: false }
+  dispatch:
+    replicas: 1
+    # dispatch only consumes from RabbitMQ and exposes no port
+    port: null
+    resources:
+      requests: { cpu: 50m, memory: 16Mi }
+      limits: { cpu: 200m, memory: 64Mi }
+    hpa: { enabled: false }
+
+# HorizontalPodAutoscalers are created only when this is true AND the
+# service's own hpa.enabled is true. Requires metrics-server.
+autoscaling:
+  enabled: false
+
+# How the shop is reached from outside the cluster
+web:
+  service:
+    # ClusterIP (behind an Ingress), NodePort (kind) or LoadBalancer
+    type: ClusterIP
+    nodePort: null
+
+ingress:
+  enabled: false
+  className: alb
+  annotations: {}
+  host: ""
+
+# ---------------------------------------------------------------------------
+# Stateful backing services (StatefulSets, one PersistentVolumeClaim each)
+# ---------------------------------------------------------------------------
+persistence:
+  # empty = cluster default StorageClass
+  storageClassName: ""
+  # true on EKS: the chart creates a gp3 StorageClass named storageClassName
+  createGp3StorageClass: false
+
+mysql:
+  storage: 2Gi
+  # Disabling performance_schema saves several hundred MB of RAM
+  args: ["--performance-schema=0"]
+  resources:
+    requests: { cpu: 100m, memory: 384Mi }
+    limits: { cpu: 1000m, memory: 768Mi }
+
+mongodb:
+  storage: 1Gi
+  # Cap the WiredTiger cache so mongod stays inside its memory limit
+  args: ["--wiredTigerCacheSizeGB", "0.25"]
+  resources:
+    requests: { cpu: 100m, memory: 192Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+
+redis:
+  image: redis:6.2-alpine
+  storage: 1Gi
+  resources:
+    requests: { cpu: 50m, memory: 32Mi }
+    limits: { cpu: 250m, memory: 128Mi }
+
+rabbitmq:
+  image: rabbitmq:3.8-management-alpine
+  storage: 1Gi
+  resources:
+    requests: { cpu: 100m, memory: 160Mi }
+    limits: { cpu: 500m, memory: 384Mi }
