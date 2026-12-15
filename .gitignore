@@ -1,5 +1,35 @@
+# --- Secrets and credentials: never commit ---
+.env
+*.pem
+*.key
+*.p12
+*-private.*
+kubeconfig*
+.kube/
+.aws/
+credentials*
+values-secret*.yaml
+
+# --- Build output and dependencies ---
+node_modules/
+vendor/
+target/
+__pycache__/
+*.pyc
+dist/
+Gopkg.lock
+
+# --- Helm ---
+helm/**/charts/*.tgz
+
+# --- Load-test scratch output (keep curated results in load-testing/results/) ---
+load-testing/.locust/
+*.log
+
+# --- Editors and OS ---
+.vscode/
+.idea/
+*.swp
 .*.swp
 .DS_Store
-*-private.*
-vendor/
-Gopkg.lock
+Thumbs.db
