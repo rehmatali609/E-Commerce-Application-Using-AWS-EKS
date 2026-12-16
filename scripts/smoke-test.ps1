@@ -45,8 +45,12 @@ Check "ratings writes a rating to MySQL" { Invoke-RestMethod -Uri "$BaseUrl/api/
 Check "ratings reads it back" { Get-Api "/api/ratings/api/fetch/$sku" } | Out-Null
 Check "cart adds the item (Redis)" { Get-Api "/api/cart/add/$id/$sku/1" } | Out-Null
 $code  = (Get-Api "/api/shipping/codes")[0].code
-$city  = Check "shipping lists cities from MySQL ($code)" { (Get-Api "/api/shipping/cities/$code")[0].uuid }
+$first = (Get-Api "/api/shipping/cities/$code")[0]
+$city  = Check "shipping lists cities from MySQL ($code)" { $first.uuid }
 $ship  = Check "shipping calculates a cost" { Get-Api "/api/shipping/calc/$city" }
+# the web UI adds the delivery location to the quote before confirming it;
+# cart rejects shipping data without one, so the test does the same
+if ($ship) { $ship | Add-Member -NotePropertyName location -NotePropertyValue "$code $($first.name)" -Force }
 $cart  = Check "shipping is added to the cart" { Post-Api "/api/shipping/confirm/$id" $ship }
 $order = Check "payment places the order (published to RabbitMQ)" { (Post-Api "/api/payment/pay/$id" $cart).orderid }
 if ($order) { Write-Host "      order id: $order" }

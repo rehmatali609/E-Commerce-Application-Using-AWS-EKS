@@ -36,9 +36,13 @@ check "ratings writes a rating to MySQL" curl -fsS --max-time 20 -X PUT "$BASE/a
 check "ratings reads it back"          get "/api/ratings/api/fetch/$SKU"
 check "cart adds the item (Redis)"    get "/api/cart/add/$ID/$SKU/1"
 CODE=$(get /api/shipping/codes | jq -r '.[0].code')
-CITY=$(get "/api/shipping/cities/$CODE" | jq -r '.[0].uuid')
+CITIES=$(get "/api/shipping/cities/$CODE")
+CITY=$(echo "$CITIES" | jq -r '.[0].uuid')
+CITY_NAME=$(echo "$CITIES" | jq -r '.[0].name')
 check "shipping lists cities from MySQL ($CODE)" test -n "$CITY" -a "$CITY" != null
-SHIP=$(get "/api/shipping/calc/$CITY")
+# the web UI adds the delivery location to the quote before confirming it;
+# cart rejects shipping data without one, so the test does the same
+SHIP=$(get "/api/shipping/calc/$CITY" | jq -c --arg loc "$CODE $CITY_NAME" '. + {location: $loc}')
 check "shipping calculates a cost"    test -n "$SHIP"
 CART=$(post "/api/shipping/confirm/$ID" "$SHIP")
 check "shipping is added to the cart" test -n "$CART"
