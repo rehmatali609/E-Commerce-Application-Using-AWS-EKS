@@ -131,8 +131,10 @@ persistence:
 
 mysql:
   storage: 2Gi
-  # Disabling performance_schema saves several hundred MB of RAM
-  args: ["--performance-schema=0"]
+  # Disabling performance_schema saves several hundred MB of RAM.
+  # An EBS (ext4) volume starts with a lost+found folder; MySQL 5.7 refuses to
+  # initialise a non-empty data directory unless that folder is ignored.
+  args: ["--performance-schema=0", "--ignore-db-dir=lost+found"]
   resources:
     requests: { cpu: 100m, memory: 384Mi }
     limits: { cpu: 1000m, memory: 768Mi }

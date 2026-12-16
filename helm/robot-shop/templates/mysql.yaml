@@ -1,6 +1,6 @@
 # MySQL: cities data for shipping and the ratings database.
 # StatefulSet + PersistentVolumeClaim so data survives pod restarts.
-# The data directory is /data/mysql, on the volume mounted at /data.
+# The data directory /var/lib/mysql is the volume itself.
 {{- $secret := include "robot-shop.secretName" . }}
 apiVersion: v1
 kind: Service
@@ -37,22 +37,6 @@ spec:
         {{- include "robot-shop.labels" . | nindent 8 }}
     spec:
       {{- include "robot-shop.podCommon" . | nindent 6 }}
-      # The data directory is a sub-folder of the volume. Some provisioners
-      # (kind's local-path among them) create the volume root so that only root
-      # can enter it, and mysqld, which runs as the mysql user, then cannot open
-      # /data/mysql. This step makes the root traversable and hands the
-      # sub-folder to mysql before the server starts.
-      initContainers:
-        - name: prepare-datadir
-          image: {{ include "robot-shop.image" (list . "mysql-db") }}
-          imagePullPolicy: {{ .Values.image.pullPolicy }}
-          command: ["sh", "-c", "chmod 755 /data && mkdir -p /data/mysql && chown mysql:mysql /data/mysql && ls -ld /data /data/mysql"]
-          resources:
-            requests: { cpu: 10m, memory: 16Mi }
-            limits: { cpu: 100m, memory: 64Mi }
-          volumeMounts:
-            - name: data
-              mountPath: /data
       containers:
         - name: mysql
           image: {{ include "robot-shop.image" (list . "mysql-db") }}
@@ -61,13 +45,10 @@ spec:
           # such as containerd allow about a billion, which makes mysqld exhaust
           # memory and exit at start-up, so the limit is lowered first.
           command: ["sh", "-c", "ulimit -n 65536 && exec docker-entrypoint.sh \"$@\"", "--", "mysqld"]
+          {{- with .Values.mysql.args }}
           args:
-            # set the data directory explicitly so it is always on the volume,
-            # whatever the base image's my.cnf says
-            - --datadir=/data/mysql
-            {{- with .Values.mysql.args }}
             {{- toYaml . | nindent 12 }}
-            {{- end }}
+          {{- end }}
           env:
             - name: MYSQL_ROOT_PASSWORD
               valueFrom:
@@ -103,8 +84,12 @@ spec:
           resources:
             {{- toYaml .Values.mysql.resources | nindent 12 }}
           volumeMounts:
+            # The volume holds the image's default data directory. A data
+            # directory in a sub-folder of the volume (/data/mysql) made
+            # mysqld --initialize abort on kind with "Can't create directory
+            # (Errcode: 17)", even on an emptyDir, so the default path is used.
             - name: data
-              mountPath: /data
+              mountPath: /var/lib/mysql
   volumeClaimTemplates:
     - metadata:
         name: data
