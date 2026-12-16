@@ -37,6 +37,22 @@ spec:
         {{- include "robot-shop.labels" . | nindent 8 }}
     spec:
       {{- include "robot-shop.podCommon" . | nindent 6 }}
+      # The data directory is a sub-folder of the volume. Some provisioners
+      # (kind's local-path among them) create the volume root so that only root
+      # can enter it, and mysqld, which runs as the mysql user, then cannot open
+      # /data/mysql. This step makes the root traversable and hands the
+      # sub-folder to mysql before the server starts.
+      initContainers:
+        - name: prepare-datadir
+          image: {{ include "robot-shop.image" (list . "mysql-db") }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          command: ["sh", "-c", "chmod 755 /data && mkdir -p /data/mysql && chown mysql:mysql /data/mysql && ls -ld /data /data/mysql"]
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { cpu: 100m, memory: 64Mi }
+          volumeMounts:
+            - name: data
+              mountPath: /data
       containers:
         - name: mysql
           image: {{ include "robot-shop.image" (list . "mysql-db") }}
