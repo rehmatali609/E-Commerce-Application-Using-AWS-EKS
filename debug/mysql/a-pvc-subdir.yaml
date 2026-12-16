@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: Pod
+metadata: { name: a-pvc-subdir }
+spec:
+  restartPolicy: Never
+  containers:
+    - name: mysql
+      image: robot-shop/rs-mysql-db:ci
+      imagePullPolicy: Never
+      command:
+        - sh
+        - -c
+        - >-
+          id; echo nofile-before=$(ulimit -n); ulimit -n 65536; echo nofile-after=$(ulimit -n);
+          mkdir -p /data/mysql && chown mysql:mysql /data/mysql; ls -la /data /data/mysql;
+          gosu mysql sh -c 'ls -la /data/mysql/. && touch /data/mysql/.probe && echo mysql-user-write-ok';
+          gosu mysql sh -c 'ulimit -n';
+          exec docker-entrypoint.sh mysqld --datadir=/data/mysql --performance-schema=0
+      env:
+        - { name: MYSQL_ROOT_PASSWORD, value: rootpw }
+      resources: { requests: { memory: 256Mi }, limits: { memory: 640Mi } }
+      volumeMounts: [ { name: data, mountPath: /data } ]
+  volumes:
+    - name: data
+      persistentVolumeClaim: { claimName: pvc-a }
