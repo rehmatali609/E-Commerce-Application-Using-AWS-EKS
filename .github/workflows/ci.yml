@@ -166,6 +166,12 @@ jobs:
             kubectl logs -n robot-shop "$p" --all-containers --previous --tail=40 2>/dev/null || true
             echo "::endgroup::"
           done
+          # recent logs of the services in the purchase path, for test failures
+          for d in web cart shipping payment dispatch ratings; do
+            echo "::group::logs $d"
+            kubectl logs -n robot-shop "deploy/$d" --tail=40 || true
+            echo "::endgroup::"
+          done
 
       - name: Collect diagnostics
         if: always()
