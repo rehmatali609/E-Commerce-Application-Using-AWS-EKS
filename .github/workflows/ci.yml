@@ -134,7 +134,9 @@ jobs:
           for _ in $(seq 1 48); do
             sleep 15
             kubectl get pods -n robot-shop --no-headers | awk '{printf "%s %s %s | ", $1, $2, $3} END {print ""}'
-            if kubectl wait -n robot-shop --for=condition=Ready pod --all --timeout=1s > /dev/null 2>&1; then ready=true; break; fi
+            # ready when there is at least one pod and every pod shows n/n containers ready
+            not_ready=$(kubectl get pods -n robot-shop --no-headers | awk '{split($2, a, "/"); if (a[1] != a[2] || $3 != "Running") n++} END {print (NR == 0) ? 1 : n + 0}')
+            if [ "$not_ready" = 0 ]; then ready=true; break; fi
           done
           [ "$ready" = true ] || { echo "::error::Pods not ready after 12 minutes"; exit 1; }
           echo "Deployment became ready in $(( $(date +%s) - start )) seconds" | tee reports/deploy-time.txt
