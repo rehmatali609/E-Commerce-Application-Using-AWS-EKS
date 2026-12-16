@@ -83,6 +83,9 @@ services:
     build:
       context: shipping
     image: ${REPO}/rs-shipping:${TAG}
+    environment:
+      # cart listens on 8080; the code's default "cart" would mean port 80
+      CART_ENDPOINT: "cart:8080"
     depends_on:
       - mysql
     networks:

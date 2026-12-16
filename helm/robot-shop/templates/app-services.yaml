@@ -39,6 +39,11 @@ spec:
               value: {{ $svc.javaOpts | quote }}
             - name: DB_USER
               value: shipping
+            # The shipping code builds http://<CART_ENDPOINT>/shipping/ and
+            # defaults to "cart", i.e. port 80, but the cart Service listens
+            # on 8080, so confirming shipping returned 404 without this.
+            - name: CART_ENDPOINT
+              value: "cart:{{ $root.Values.services.cart.port }}"
             - name: DB_PASSWORD
               valueFrom:
                 secretKeyRef: { name: {{ $secret }}, key: shipping-db-password }

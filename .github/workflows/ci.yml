@@ -33,6 +33,11 @@ env:
   TRIVY_VERSION: 0.77.0
   KUBECONFORM_VERSION: v0.6.7
 
+# bash with -o pipefail, so "script | tee file" fails when the script fails
+defaults:
+  run:
+    shell: bash
+
 jobs:
   lint:
     name: Lint code, scripts and chart

@@ -35,7 +35,12 @@ if [ "$(k redis-0 -- redis-cli EXISTS "$ID" | tr -d '\r')" = "1" ]; then
 USERS=$(k mongodb-0 -- mongo --quiet users --eval "db.users.countDocuments({name: '$USERNAME'})" | tr -d '\r')
 if [ "$USERS" = "1" ]; then
   echo "PASS  MongoDB: user $USERNAME still stored"; else echo "FAIL  MongoDB: user lost (count=$USERS)"; FAIL=1; fi
-ROWS=$(k mysql-0 -- sh -c "mysql -uroot -p\"\$MYSQL_ROOT_PASSWORD\" -N -e \"SELECT COUNT(*) FROM ratings.ratings WHERE sku='$SKU'\" 2>/dev/null" | tr -d '\r')
+# MySQL can report Ready a moment before it accepts logins, so retry briefly
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+  ROWS=$(k mysql-0 -- sh -c "MYSQL_PWD=\"\$MYSQL_ROOT_PASSWORD\" mysql -h 127.0.0.1 -uroot -N -e \"SELECT COUNT(*) FROM ratings.ratings WHERE sku='$SKU'\"" 2>&1 | tr -d '\r' || true)
+  [ "$ROWS" = "1" ] && break
+  sleep 3
+done
 if [ "$ROWS" = "1" ]; then
   echo "PASS  MySQL: rating row for $SKU still stored"; else echo "FAIL  MySQL: rating row lost (rows=$ROWS)"; FAIL=1; fi
 
