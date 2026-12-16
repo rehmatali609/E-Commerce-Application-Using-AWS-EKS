@@ -36,6 +36,12 @@ services:
     resources:
       requests: { cpu: 50m, memory: 48Mi }
   payment:
+    # payment makes a pretend call to an external "gateway" before accepting
+    # an order (default https://paypal.com/). paypal.com answered 403 to the
+    # GitHub runner in CI run 10, which failed every order, so locally and in
+    # CI the call goes to the shop's own web front end instead. No real
+    # payment is ever made in either case.
+    gateway: "http://web:8080/"
     resources:
       requests: { cpu: 50m, memory: 48Mi }
   ratings:
