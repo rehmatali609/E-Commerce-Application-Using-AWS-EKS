@@ -1,0 +1,32 @@
+# AWS CodeBuild: build every Robot Shop image and push it to Amazon ECR.
+# Used by scripts/eks-up.ps1, so no Docker installation is needed on the
+# developer's PC. Environment variables set by the script:
+#   REGISTRY  <account-id>.dkr.ecr.<region>.amazonaws.com/robot-shop
+#   TAG       image tag (git commit SHA)
+#
+# Base images are pulled from the ECR Public mirror of Docker's official
+# images (public.ecr.aws/docker/library) to avoid Docker Hub's anonymous
+# pull limit on CodeBuild's shared IP addresses.
+version: 0.2
+
+phases:
+  pre_build:
+    commands:
+      - REGISTRY_HOST="${REGISTRY%%/*}"
+      - aws ecr get-login-password --region "$AWS_REGION" | docker login --username AWS --password-stdin "$REGISTRY_HOST"
+      - |
+        for f in */Dockerfile; do
+          sed -i -E 's#^FROM ([a-z0-9.-]+:[^ ]+)#FROM public.ecr.aws/docker/library/\1#' "$f"
+        done
+      - grep -h '^FROM' */Dockerfile
+  build:
+    commands:
+      - |
+        set -e
+        for pair in mongodb:mongo catalogue:catalogue user:user cart:cart mysql-db:mysql \
+                    shipping:shipping ratings:ratings payment:payment dispatch:dispatch web:web; do
+          name="${pair%%:*}"; dir="${pair##*:}"
+          echo "=== building rs-${name} from ${dir}/"
+          docker build -t "${REGISTRY}/rs-${name}:${TAG}" "${dir}"
+          docker push "${REGISTRY}/rs-${name}:${TAG}"
+        done

@@ -2,8 +2,8 @@
 #   Create:  eksctl create cluster -f aws/eks/cluster.yaml
 #   Delete:  eksctl delete cluster -f aws/eks/cluster.yaml --disable-nodegroup-eviction
 #
-# Cost notes (us-east-1, approximate): control plane 0.10 USD/hour,
-# each t3.medium about 0.042 USD/hour. NAT gateway is disabled (saves about
+# Cost notes (ap-southeast-2, approximate): control plane 0.10 USD/hour,
+# each t3.medium about 0.053 USD/hour. NAT gateway is disabled (saves about
 # 1.10 USD/day) by putting the nodes in public subnets.
 # The Kubernetes version is left to eksctl's default (a current, standard-support
 # version) to avoid the 6x extended-support price of old versions.
@@ -12,7 +12,7 @@ kind: ClusterConfig
 
 metadata:
   name: robot-shop
-  region: us-east-1
+  region: ap-southeast-2
   tags:
     project: robot-shop
 
