@@ -99,6 +99,7 @@ if (-not $SkipBuild) {
            Resource = "arn:aws:ecr:${Region}:${account}:repository/robot-shop/*" }) }
     Run aws @("iam", "put-role-policy", "--role-name", $roleName, "--policy-name", "robot-shop-build",
         "--policy-document", "file://$tmp\cb-policy.json")
+    Start-Sleep 15   # let the policy change reach IAM before CodeBuild assumes the role
     $roleArn = "arn:aws:iam::${account}:role/$roleName"
 
     $project = "robot-shop-images"
