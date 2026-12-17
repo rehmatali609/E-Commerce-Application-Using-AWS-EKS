@@ -25,6 +25,14 @@ web:
   service:
     type: ClusterIP
 
+# payment makes a pretend call to an external "gateway" before accepting an
+# order (default https://paypal.com/). paypal.com answers 403 to AWS addresses,
+# which failed every order on EKS, so the call goes to the web front end. No
+# real payment is made either way.
+services:
+  payment:
+    gateway: "http://web:8080/"
+
 # Public Application Load Balancer through the AWS Load Balancer Controller
 ingress:
   enabled: true

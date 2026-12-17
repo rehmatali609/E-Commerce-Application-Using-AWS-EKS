@@ -40,7 +40,7 @@ Check "ratings health" { Get-Api "/api/ratings/_health" } | Out-Null
 
 # --- one complete purchase ---------------------------------------------------
 $id    = Check "user service issues an anonymous id" { (Get-Api "/api/user/uniqueid").uuid }
-$sku   = Check "catalogue lists products from MongoDB" { (Get-Api "/api/catalogue/products" | Where-Object { $_.instock -gt 0 } | Select-Object -First 1).sku }
+$sku   = Check "catalogue lists products from MongoDB" { (Get-Api "/api/catalogue/products" | ForEach-Object { $_ } | Where-Object { $_.instock -gt 0 } | Select-Object -First 1).sku }
 Check "ratings writes a rating to MySQL" { Invoke-RestMethod -Uri "$BaseUrl/api/ratings/api/rate/$sku/5" -Method Put -TimeoutSec 20; $true } | Out-Null
 Check "ratings reads it back" { Get-Api "/api/ratings/api/fetch/$sku" } | Out-Null
 Check "cart adds the item (Redis)" { Get-Api "/api/cart/add/$id/$sku/1" } | Out-Null
