@@ -16,7 +16,8 @@ param(
     [string]$Region      = "ap-southeast-2",
     [string]$ClusterName = "robot-shop",
     [string]$Namespace   = "robot-shop",
-    [switch]$SkipBuild
+    [switch]$SkipBuild,
+    [string]$ImageTag = ""        # with -SkipBuild: deploy images already in ECR with this tag
 )
 $ErrorActionPreference = "Stop"
 $repoRoot = Split-Path -Parent $PSScriptRoot
@@ -44,7 +45,7 @@ foreach ($tool in "aws", "eksctl", "kubectl", "helm", "git") {
 }
 $account = (aws sts get-caller-identity --query Account --output text)
 if ($LASTEXITCODE -ne 0) { throw "AWS CLI is not signed in. Run: aws login --region $Region" }
-$tag = (git rev-parse --short=12 HEAD)
+$tag = if ($ImageTag) { $ImageTag } else { (git rev-parse --short=12 HEAD) }
 $registry = "$account.dkr.ecr.$Region.amazonaws.com/robot-shop"
 Write-Host "Account $account, region $Region, image tag $tag"
 $tmp = Join-Path $env:TEMP "robot-shop-eks"; New-Item -ItemType Directory -Force $tmp | Out-Null
