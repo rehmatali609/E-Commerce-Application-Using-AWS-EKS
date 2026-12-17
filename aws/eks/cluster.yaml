@@ -3,7 +3,7 @@
 #   Delete:  eksctl delete cluster -f aws/eks/cluster.yaml --disable-nodegroup-eviction
 #
 # Cost notes (ap-southeast-2, approximate): control plane 0.10 USD/hour,
-# each t3.medium about 0.053 USD/hour. NAT gateway is disabled (saves about
+# each c7i-flex.large about 0.10 USD/hour. NAT gateway is disabled (saves about
 # 1.10 USD/day) by putting the nodes in public subnets.
 # The Kubernetes version is left to eksctl's default (a current, standard-support
 # version) to avoid the 6x extended-support price of old versions.
@@ -40,7 +40,9 @@ addons:
 
 managedNodeGroups:
   - name: standard
-    instanceType: t3.medium
+    # c7i-flex.large (2 vCPU, 4 GiB, same size as t3.medium): this account is on the
+    # AWS Free plan, which only launches free-tier-eligible types; t3.medium is refused.
+    instanceType: c7i-flex.large
     desiredCapacity: 2
     minSize: 2
     maxSize: 3
