@@ -78,7 +78,8 @@ if (-not $SkipBuild) {
             "BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true")
     }
     $zip = Join-Path $tmp "source.zip"
-    Run git @("archive", "--format=zip", "-o", $zip, "HEAD")
+    # autocrlf=false keeps LF line endings: Windows CRLF breaks the shell scripts inside the images
+    Run git @("-c", "core.autocrlf=false", "archive","--format=zip", "-o", $zip, "HEAD")
     Run aws @("s3", "cp", $zip, "s3://$bucket/source.zip", "--only-show-errors")
 
     $roleName = "robot-shop-codebuild"
