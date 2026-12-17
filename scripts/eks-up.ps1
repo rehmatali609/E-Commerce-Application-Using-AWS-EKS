@@ -56,6 +56,11 @@ if (Try-Aws @("eks", "describe-cluster", "--name", $ClusterName)) {
     Run eksctl @("create", "cluster", "-f", "aws/eks/cluster.yaml")
 }
 Run aws @("eks", "update-kubeconfig", "--name", $ClusterName, "--region", $Region)
+# A cluster whose first creation was interrupted can lack add-ons (the EBS CSI
+# driver is needed for the gp3 volumes); create any that are missing.
+if ((aws eks list-addons --cluster-name $ClusterName --query "addons" --output text) -notmatch "aws-ebs-csi-driver") {
+    Run eksctl @("create", "addon", "-f", "aws/eks/cluster.yaml")
+}
 
 Step "Creating ECR repositories"
 $images = "mongodb", "catalogue", "user", "cart", "mysql-db", "shipping", "ratings", "payment", "dispatch", "web"
