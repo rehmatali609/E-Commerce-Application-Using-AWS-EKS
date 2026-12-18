@@ -1,32 +1,165 @@
-<!-- splash page -->
-<div class="splash">
-    <h3>Welcome to Stan's Robot Shop</h3>
-    <p>
-    Here you will find all of Stan's friends. Have a browse around and see who is here.
-    </p>
-    <p>
-    This is a simple example microservices ecommerce application.
-    It has been built using various technologies:
-    <ul>
-        <li>AngularJS (1.x)</li>
-        <li>Nginx</li>
-        <li>NodeJS</li>
-        <li>Java</li>
-        <li>Python</li>
-        <li>Golang</li>
-        <li>PHP (Apache)</li>
-        <li>MongoDB</li>
-        <li>Redis</li>
-        <li>MySQL</li>
-    </ul>
-    When deployed into an environment monitored by Instana, these technology stacks will be automatically
-    detected and monitored, all with minimum configuration. Every request will be traced end to end. 
-    Stan will keep an eye on all those metrics, events and traces and let you know what needs your attention.
-    </p>
-    <p>
-    To find out more visit the <a class="cont" href="https://instana.com/" target="_blank">Instana</a> site.
-    </p>
-    <p>
-    All the code is available on <a class="cont" href="https://github.com/instana/robot-shop" target="_blank">Github</a>.
-    </p>
-</div>
+<!-- home page: bento grid -->
+<section class="container bento-wrap">
+    <div class="bento">
+
+        <!-- hero: featured robot carousel -->
+        <article class="tile tile--hero" ng-mouseenter="pause(true)" ng-mouseleave="pause(false)">
+            <div class="hero2__copy">
+                <span class="tag"><svg class="ico"><use href="#i-robot"/></svg> Robots for every mission</span>
+                <h1 ng-if="hero()">{{ hero().name }}<span class="dot-accent">.</span></h1>
+                <h1 ng-if="!hero()">Meet your next robot<span class="dot-accent">.</span></h1>
+
+                <div class="hero2__index" ng-if="hero()">
+                    <span class="hero2__num">{{ (data.heroIdx + 1) < 10 ? '0' : '' }}{{ data.heroIdx + 1 }}</span>
+                    <div>
+                        <strong>{{ hero().categories[0] }} · &euro;{{ hero().price | number:0 }}</strong>
+                        <p>{{ hero().description }}.</p>
+                    </div>
+                </div>
+
+                <div class="hero2__cta">
+                    <a class="pillcta" href="#!/product/{{ hero().sku | encodeURIComponent }}" ng-if="hero()">
+                        View robot <span class="pillcta__arrow"><svg class="ico"><use href="#i-up"/></svg></span>
+                    </a>
+                    <a class="pillcta pillcta--ghost" href="#!/shop">All robots <span class="pillcta__arrow"><svg class="ico"><use href="#i-arrow"/></svg></span></a>
+                </div>
+
+                <div class="hero2__foot">
+                    <span class="muted small">Runs on</span>
+                    <span class="techdot" title="Amazon EKS">EKS</span>
+                    <span class="techdot" title="Helm">Helm</span>
+                    <span class="techdot" title="Docker">Docker</span>
+                    <span class="techdot" title="Kubernetes Horizontal Pod Autoscaler">HPA</span>
+                </div>
+            </div>
+
+            <div class="hero2__art">
+                <div class="hero2__halo"></div>
+                <span class="orb orb--1"></span><span class="orb orb--2"></span><span class="orb orb--3"></span><span class="orb orb--4"></span>
+                <a href="#!/product/{{ hero().sku | encodeURIComponent }}" ng-if="hero()" class="hero2__imglink">
+                    <img class="hero2__img" ng-src="/images/{{ hero().sku }}.png" alt="{{ hero().name }}" ng-class="{ swap: data.swap }">
+                </a>
+                <div class="hero2__nav" ng-if="data.heroes.length > 1">
+                    <button type="button" class="navbtn" ng-click="prev()" aria-label="Previous robot"><svg class="ico"><use href="#i-prev"/></svg></button>
+                    <span class="hero2__dots"><span ng-repeat="h in data.heroes track by h.sku" ng-class="{ on: $index === data.heroIdx }" ng-click="go($index)"></span></span>
+                    <button type="button" class="navbtn" ng-click="next()" aria-label="Next robot"><svg class="ico"><use href="#i-chev"/></svg></button>
+                </div>
+            </div>
+        </article>
+
+        <!-- categories -->
+        <article class="tile tile--cats">
+            <h3>Browse by category</h3>
+            <div class="swatches">
+                <a ng-repeat="cat in shop.categories" href="#!/shop/{{ cat | encodeURIComponent }}" class="swatch" ng-class="'swatch--' + ($index % 4)" title="{{ cat }}">
+                    <span class="swatch__dot"></span>{{ cat }} <em>{{ categoryCount(cat) }}</em>
+                </a>
+                <a href="#!/shop" class="swatch swatch--all"><span class="swatch__dot"></span>Everything <em>{{ data.total }}</em></a>
+            </div>
+        </article>
+
+        <!-- spotlight, tall -->
+        <a class="tile tile--tall" ng-if="data.spotlight" href="#!/product/{{ data.spotlight.sku | encodeURIComponent }}">
+            <span class="cornerbtn"><svg class="ico"><use href="#i-up"/></svg></span>
+            <span class="tag tag--soft">{{ data.spotlightLabel }}</span>
+            <img ng-src="/images/{{ data.spotlight.sku }}.png" alt="">
+            <div class="tile__foot">
+                <strong>{{ data.spotlight.name }}</strong>
+                <span>&euro;{{ data.spotlight.price | number:2 }} · {{ data.spotlight.categories[0] }}</span>
+            </div>
+        </a>
+        <div class="tile tile--tall" ng-if="!data.spotlight"><div class="sk sk--hero"></div></div>
+
+        <!-- more robots -->
+        <article class="tile tile--more">
+            <header>
+                <div><h3>More robots</h3><span class="muted small">{{ data.total }} models in the fleet</span></div>
+                <a class="roundbtn roundbtn--sm" href="#!/shop" aria-label="See all"><svg class="ico"><use href="#i-heart"/></svg></a>
+            </header>
+            <div class="thumbs">
+                <a ng-repeat="p in data.more track by p.sku" href="#!/product/{{ p.sku | encodeURIComponent }}" title="{{ p.name }}"><img ng-src="/images/{{ p.sku }}.png" alt="{{ p.name }}"></a>
+            </div>
+        </article>
+
+        <!-- reach stat -->
+        <article class="tile tile--stat">
+            <div class="facepile">
+                <img ng-repeat="p in data.more track by p.sku" ng-src="/images/{{ p.sku }}.png" alt="">
+            </div>
+            <div class="stat__big">900k+</div>
+            <span>cities we ship to</span>
+            <span class="stat__stars">★★★★★ <em>25 countries</em></span>
+        </article>
+
+        <!-- live status -->
+        <a class="tile tile--live" href="#!/status">
+            <span class="cornerbtn"><svg class="ico"><use href="#i-up"/></svg></span>
+            <span class="tag" ng-class="data.health.up === data.health.total ? 'tag--ok' : 'tag--warn'"><span class="livedot"></span> Live</span>
+            <h3>System status</h3>
+            <div class="live__big">{{ data.health.up }}<small>/{{ data.health.total }}</small></div>
+            <span class="muted small">{{ data.health.checked ? 'microservices healthy right now' : 'checking services…' }}</span>
+            <div class="live__bars"><span ng-repeat="s in data.health.list" ng-class="{ bad: !s.ok }" title="{{ s.name }}"></span></div>
+        </a>
+    </div>
+</section>
+
+<section class="perks">
+    <div class="container perks__grid">
+        <div class="perk"><span class="perk__ico"><svg class="ico"><use href="#i-truck"/></svg></span><div><strong>Live shipping quotes</strong><span>Priced by distance to 900,000+ cities in 25 countries</span></div></div>
+        <div class="perk"><span class="perk__ico"><svg class="ico"><use href="#i-lock"/></svg></span><div><strong>Secure checkout</strong><span>Orders queued reliably through RabbitMQ</span></div></div>
+        <div class="perk"><span class="perk__ico"><svg class="ico"><use href="#i-star"/></svg></span><div><strong>Community ratings</strong><span>Every robot rated by real shoppers</span></div></div>
+        <div class="perk"><span class="perk__ico"><svg class="ico"><use href="#i-gauge"/></svg></span><div><strong>Scales with demand</strong><span>Pods autoscale when traffic spikes</span></div></div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section__head">
+            <div>
+                <span class="kicker">Featured</span>
+                <h2>Best of the fleet</h2>
+            </div>
+            <a class="pillcta pillcta--ghost pillcta--sm" href="#!/shop">Shop all <span class="pillcta__arrow"><svg class="ico"><use href="#i-arrow"/></svg></span></a>
+        </div>
+
+        <div class="grid" ng-if="data.loading">
+            <div class="pcard pcard--skeleton" ng-repeat="i in [1,2,3,4]"><div class="sk sk--media"></div><div class="pcard__body"><div class="sk sk--line"></div><div class="sk sk--line sk--short"></div></div></div>
+        </div>
+
+        <div class="empty" ng-if="data.error">
+            <svg class="ico"><use href="#i-activity"/></svg>
+            <h3>The catalogue is not answering</h3>
+            <p>The catalogue service may still be starting. Check the <a href="#!/status">system status</a> page.</p>
+        </div>
+
+        <div class="grid" ng-if="!data.loading && !data.error">
+            <product-card ng-repeat="p in data.featured track by p.sku" product="p"></product-card>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="cloudband">
+            <div class="cloudband__copy">
+                <span class="kicker kicker--light">Under the hood</span>
+                <h2>One storefront, eight microservices.</h2>
+                <p>Each part of this shop is its own container: Node.js, Java, Python, PHP and Go services talking to MongoDB, MySQL, Redis and RabbitMQ, deployed with Helm on Amazon EKS and scaled automatically.</p>
+                <div class="hero2__cta">
+                    <a class="pillcta pillcta--light" href="#!/status">Live system status <span class="pillcta__arrow"><svg class="ico"><use href="#i-up"/></svg></span></a>
+                    <a class="pillcta pillcta--outline-light" href="#!/about">See the architecture <span class="pillcta__arrow"><svg class="ico"><use href="#i-arrow"/></svg></span></a>
+                </div>
+            </div>
+            <ul class="cloudband__svc">
+                <li><b>web</b><span>Nginx</span></li>
+                <li><b>catalogue</b><span>Node.js</span></li>
+                <li><b>user</b><span>Node.js</span></li>
+                <li><b>cart</b><span>Node.js</span></li>
+                <li><b>shipping</b><span>Java</span></li>
+                <li><b>ratings</b><span>PHP</span></li>
+                <li><b>payment</b><span>Python</span></li>
+                <li><b>dispatch</b><span>Go</span></li>
+            </ul>
+        </div>
+    </div>
+</section>

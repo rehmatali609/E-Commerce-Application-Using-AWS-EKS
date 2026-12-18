@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="600" height="600">
+<defs>
+  <linearGradient id="white" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d5ddec"/></linearGradient>
+  <linearGradient id="whiteSide" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffffff"/><stop offset=".7" stop-color="#e9eef7"/><stop offset="1" stop-color="#c9d3e6"/></linearGradient>
+  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#78a6ff"/><stop offset=".55" stop-color="#2f65e6"/><stop offset="1" stop-color="#1a43ad"/></linearGradient>
+  <linearGradient id="navy" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4d78"/><stop offset="1" stop-color="#0f1d35"/></linearGradient>
+  <linearGradient id="peri" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b3b8ff"/><stop offset="1" stop-color="#5d66e8"/></linearGradient>
+  <linearGradient id="steel" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9aa6bd"/><stop offset=".35" stop-color="#f4f6fa"/><stop offset=".7" stop-color="#c3ccdc"/><stop offset="1" stop-color="#8793ab"/></linearGradient>
+  <linearGradient id="amber" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd884"/><stop offset="1" stop-color="#f08c12"/></linearGradient>
+  <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7ef0e0"/><stop offset="1" stop-color="#0f9c92"/></linearGradient>
+  <linearGradient id="flame" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#ffb23e"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></linearGradient>
+  <radialGradient id="sphere" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#cfe0ff"/><stop offset=".35" stop-color="#5d8ff5"/><stop offset="1" stop-color="#17389a"/></radialGradient>
+  <radialGradient id="whiteSphere" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e6ecf6"/><stop offset="1" stop-color="#b9c5da"/></radialGradient>
+  <radialGradient id="glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#d9fbff"/><stop offset=".45" stop-color="#7fe3ff"/><stop offset="1" stop-color="#7fe3ff" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glowAmber" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff7d6"/><stop offset=".45" stop-color="#ffc24d"/><stop offset="1" stop-color="#ffc24d" stop-opacity="0"/></radialGradient>
+  <radialGradient id="shadow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#1b2a4a" stop-opacity=".28"/><stop offset="1" stop-color="#1b2a4a" stop-opacity="0"/></radialGradient>
+  <radialGradient id="glass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#3b4f7d"/><stop offset="1" stop-color="#0b1529"/></radialGradient>
+</defs>
+  <ellipse cx="200" cy="368" rx="80" ry="10.4" fill="url(#shadow)"/>
+  <ellipse cx="200" cy="318" rx="62" ry="12" fill="url(#glow)" opacity=".7"/>
+  <rect x="194" y="74" width="12" height="40" rx="6" fill="url(#steel)"/>
+  <ellipse cx="200" cy="72" rx="90" ry="12" fill="url(#peri)" opacity=".9"/>
+  <ellipse cx="200" cy="72" rx="16" ry="10" fill="url(#navy)"/>
+  <circle cx="200" cy="208" r="102" fill="url(#whiteSphere)"/>
+  <ellipse cx="160" cy="150" rx="34" ry="18" fill="#fff" opacity=".7" transform="rotate(-25 160 150)"/>
+  <path d="M106 236 a96 96 0 0 0 188 0 z" fill="url(#teal)" opacity=".9"/>
+  <rect x="138" y="164" width="124" height="54" rx="27" fill="url(#glass)"/>
+  <path d="M158 194 q12 -14 24 0" stroke="#9ff0ff" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <path d="M218 194 q12 -14 24 0" stroke="#9ff0ff" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <rect x="290" y="208" width="34" height="18" rx="8" fill="url(#steel)"/>
+  <circle cx="346" cy="200" r="6" fill="#7ef0e0"/><circle cx="360" cy="222" r="5" fill="#7ef0e0"/><circle cx="342" cy="236" r="4" fill="#7ef0e0"/><circle cx="372" cy="196" r="3.5" fill="#7ef0e0"/><circle cx="378" cy="236" r="3" fill="#7ef0e0"/>
+  <path d="M352 168 q-18 -4 -22 -22 q20 2 22 22 z" fill="url(#teal)"/><path d="M372 260 q-16 0 -22 -16 q18 -2 22 16 z" fill="url(#teal)"/></svg>

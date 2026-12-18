@@ -52,7 +52,7 @@ jobs:
 
       - name: Syntax check service code
         run: |
-          for f in cart/server.js catalogue/server.js user/server.js; do node --check "$f"; done
+          for f in cart/server.js catalogue/server.js user/server.js web/static/js/controller.js; do node --check "$f"; done
           python3 -m py_compile payment/payment.py payment/rabbitmq.py
           php -l ratings/html/src/Kernel.php
           (cd dispatch && go vet ./...)

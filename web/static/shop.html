@@ -1,0 +1,50 @@
+<!-- product listing -->
+<section class="pagehead">
+    <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="#!/">Home</a><svg class="ico"><use href="#i-chev"/></svg><a href="#!/shop">Shop</a><span ng-if="data.category"><svg class="ico"><use href="#i-chev"/></svg>{{ data.category }}</span></nav>
+        <h1>{{ data.category || 'All robots' }}</h1>
+        <p class="muted">Every model ships from our robot depot with a live, distance-based quote.</p>
+    </div>
+</section>
+
+<section class="container shop">
+    <div class="toolbar">
+        <div class="chips chips--filter" role="tablist">
+            <a class="chip" ng-class="{ 'chip--on': !data.category }" href="#!/shop">All</a>
+            <a class="chip" ng-repeat="cat in shop.categories" ng-class="{ 'chip--on': data.category === cat }" href="#!/shop/{{ cat | encodeURIComponent }}">{{ cat }}</a>
+        </div>
+        <div class="toolbar__right">
+            <label class="switch">
+                <input type="checkbox" ng-model="data.inStockOnly">
+                <span class="switch__track"><span class="switch__thumb"></span></span>
+                In stock only
+            </label>
+            <label class="select">
+                <span class="sr-only">Sort by</span>
+                <select ng-model="data.sort" ng-options="s.id as s.label for s in sorts"></select>
+            </label>
+        </div>
+    </div>
+
+    <p class="resultcount" ng-if="!data.loading && !data.error"><b>{{ visible().length }}</b> {{ visible().length === 1 ? 'robot' : 'robots' }}</p>
+
+    <div class="grid" ng-if="data.loading">
+        <div class="pcard pcard--skeleton" ng-repeat="i in [1,2,3,4,5,6,7,8]"><div class="sk sk--media"></div><div class="pcard__body"><div class="sk sk--line"></div><div class="sk sk--line sk--short"></div></div></div>
+    </div>
+
+    <div class="empty" ng-if="data.error">
+        <svg class="ico"><use href="#i-activity"/></svg>
+        <h3>The catalogue is not answering</h3>
+        <p>Check the <a href="#!/status">system status</a> page and try again.</p>
+    </div>
+
+    <div class="empty" ng-if="!data.loading && !data.error && visible().length === 0">
+        <svg class="ico"><use href="#i-robot"/></svg>
+        <h3>No robots match</h3>
+        <p>Try another category or switch off "In stock only".</p>
+    </div>
+
+    <div class="grid" ng-if="!data.loading">
+        <product-card ng-repeat="p in visible() track by p.sku" product="p"></product-card>
+    </div>
+</section>
