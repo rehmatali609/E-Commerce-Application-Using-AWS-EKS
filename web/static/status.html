@@ -1,0 +1,75 @@
+<!-- live service status -->
+<section class="pagehead">
+    <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="#!/">Home</a><svg class="ico"><use href="#i-chev"/></svg><span>System status</span></nav>
+        <h1>System status</h1>
+        <p class="muted">Live health checks of every microservice, called from your browser through the load balancer at <span class="mono">{{ host }}</span>.</p>
+    </div>
+</section>
+
+<section class="container status">
+    <div class="banner" ng-class="'banner--' + overall()">
+        <span class="banner__dot"></span>
+        <div class="banner__text">
+            <strong ng-if="overall() === 'up'">All systems operational</strong>
+            <strong ng-if="overall() === 'degraded'">Some services are degraded</strong>
+            <strong ng-if="overall() === 'down'">{{ count('down') }} {{ count('down') === 1 ? 'service is' : 'services are' }} not responding</strong>
+            <strong ng-if="overall() === 'checking'">Checking services…</strong>
+            <span class="muted small" ng-if="data.lastChecked">Last checked {{ data.lastChecked | date:'HH:mm:ss' }}<span ng-if="data.auto"> · refreshes every 10 s</span></span>
+        </div>
+        <label class="switch">
+            <input type="checkbox" ng-model="data.auto">
+            <span class="switch__track"><span class="switch__thumb"></span></span>
+            Auto refresh
+        </label>
+        <button type="button" class="btn btn--ghost btn--sm" ng-click="checkAll()" ng-disabled="data.checking">
+            <svg class="ico" ng-class="{ spin: data.checking }"><use href="#i-refresh"/></svg> Check now
+        </button>
+    </div>
+
+    <div class="kpis">
+        <div class="kpi card"><span class="kpi__label">Healthy</span><span class="kpi__value ok">{{ count('up') }}<small>/{{ services.length }}</small></span></div>
+        <div class="kpi card"><span class="kpi__label">Degraded</span><span class="kpi__value warn">{{ count('degraded') }}</span></div>
+        <div class="kpi card"><span class="kpi__label">Down</span><span class="kpi__value bad">{{ count('down') }}</span></div>
+        <div class="kpi card"><span class="kpi__label">Avg. response</span><span class="kpi__value">{{ avgLatency() }}<small> ms</small></span></div>
+    </div>
+
+    <div class="svcgrid">
+        <article class="svc card" ng-repeat="s in services" ng-class="'svc--' + (s.state || 'checking')">
+            <header>
+                <div>
+                    <h3>{{ s.name }}</h3>
+                    <span class="muted small">{{ s.tech }}</span>
+                </div>
+                <span class="state">
+                    <span class="dot"></span>
+                    {{ s.state === 'up' ? 'Healthy' : s.state === 'degraded' ? 'Degraded' : s.state === 'down' ? 'Down' : 'Checking' }}
+                </span>
+            </header>
+            <p class="svc__role">{{ s.role }}</p>
+            <div class="svc__deps" ng-if="s.deps.length">
+                <span class="dep" ng-repeat="d in s.deps" ng-class="{ 'dep--bad': s.depsUp[d.key] === false }">
+                    <span class="dot"></span>{{ d.name }}
+                </span>
+            </div>
+            <div class="spark" aria-hidden="true">
+                <span ng-repeat="h in s.history track by $index" ng-class="'spark--' + h.state" ng-style="{ height: (8 + Math.min(h.ms, 400) / 400 * 22) + 'px' }" title="{{ h.ms }} ms"></span>
+            </div>
+            <footer>
+                <span class="mono small">GET {{ s.path }}</span>
+                <span class="mono small" ng-if="s.ms !== undefined">{{ s.ms }} ms<span ng-if="s.code"> · HTTP {{ s.code }}</span></span>
+            </footer>
+        </article>
+
+        <article class="svc svc--info card">
+            <header>
+                <div><h3>Dispatch</h3><span class="muted small">Go</span></div>
+                <span class="state"><span class="dot"></span>Worker</span>
+            </header>
+            <p class="svc__role">Consumes orders from RabbitMQ. It has no HTTP endpoint, so Kubernetes watches it directly.</p>
+            <div class="svc__deps"><span class="dep"><span class="dot"></span>RabbitMQ</span></div>
+        </article>
+    </div>
+
+    <p class="muted small center">Your session id: <span class="mono">{{ session.uniqueid }}</span> (your cart's key in Redis)</p>
+</section>

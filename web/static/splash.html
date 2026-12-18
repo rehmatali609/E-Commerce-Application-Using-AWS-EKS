@@ -1,32 +1,129 @@
-<!-- splash page -->
-<div class="splash">
-    <h3>Welcome to Stan's Robot Shop</h3>
-    <p>
-    Here you will find all of Stan's friends. Have a browse around and see who is here.
-    </p>
-    <p>
-    This is a simple example microservices ecommerce application.
-    It has been built using various technologies:
-    <ul>
-        <li>AngularJS (1.x)</li>
-        <li>Nginx</li>
-        <li>NodeJS</li>
-        <li>Java</li>
-        <li>Python</li>
-        <li>Golang</li>
-        <li>PHP (Apache)</li>
-        <li>MongoDB</li>
-        <li>Redis</li>
-        <li>MySQL</li>
-    </ul>
-    When deployed into an environment monitored by Instana, these technology stacks will be automatically
-    detected and monitored, all with minimum configuration. Every request will be traced end to end. 
-    Stan will keep an eye on all those metrics, events and traces and let you know what needs your attention.
-    </p>
-    <p>
-    To find out more visit the <a class="cont" href="https://instana.com/" target="_blank">Instana</a> site.
-    </p>
-    <p>
-    All the code is available on <a class="cont" href="https://github.com/instana/robot-shop" target="_blank">Github</a>.
-    </p>
-</div>
+<!-- home page -->
+<section class="hero">
+    <div class="container hero__grid">
+        <div class="hero__copy">
+            <span class="eyebrow"><span class="pulse"></span> Live on Kubernetes · AWS EKS</span>
+            <h1>Robots for every mission, <span class="grad">delivered from the cloud.</span></h1>
+            <p class="lead">From tireless mining cyborgs to brilliant AI companions. Browse the fleet, get a live shipping quote to any city, and check out in seconds.</p>
+            <div class="hero__cta">
+                <a class="btn btn--primary btn--lg" href="#!/shop">Shop all robots <svg class="ico"><use href="#i-arrow"/></svg></a>
+                <a class="btn btn--ghost btn--lg" href="#!/about">How it's built</a>
+            </div>
+            <dl class="hero__stats">
+                <div><dt>{{ data.total || '12' }}</dt><dd>robot models</dd></div>
+                <div><dt>8</dt><dd>microservices</dd></div>
+                <div><dt>5</dt><dd>languages</dd></div>
+            </dl>
+        </div>
+
+        <div class="hero__art" aria-hidden="true">
+            <div class="blob"></div>
+            <div class="orbit orbit--1"></div>
+            <div class="orbit orbit--2"></div>
+            <a class="floatcard floatcard--main" ng-if="data.heroes[0]" href="#!/product/{{ data.heroes[0].sku | encodeURIComponent }}">
+                <img ng-src="/images/{{ data.heroes[0].sku }}.png" alt="">
+                <div class="floatcard__meta">
+                    <strong>{{ data.heroes[0].name }}</strong>
+                    <span>&euro;{{ data.heroes[0].price | number:0 }}</span>
+                </div>
+            </a>
+            <a class="floatcard floatcard--a" ng-if="data.heroes[1]" href="#!/product/{{ data.heroes[1].sku | encodeURIComponent }}">
+                <img ng-src="/images/{{ data.heroes[1].sku }}.png" alt="">
+            </a>
+            <a class="floatcard floatcard--b" ng-if="data.heroes[2]" href="#!/product/{{ data.heroes[2].sku | encodeURIComponent }}">
+                <img ng-src="/images/{{ data.heroes[2].sku }}.png" alt="">
+            </a>
+            <div class="pill pill--float"><svg class="ico"><use href="#i-check"/></svg> Order placed</div>
+            <div class="pill pill--float2"><svg class="ico"><use href="#i-truck"/></svg> Live shipping quote</div>
+        </div>
+    </div>
+</section>
+
+<section class="perks">
+    <div class="container perks__grid">
+        <div class="perk"><span class="perk__ico"><svg class="ico"><use href="#i-truck"/></svg></span><div><strong>Live shipping quotes</strong><span>Priced by distance to 900,000+ cities in 25 countries</span></div></div>
+        <div class="perk"><span class="perk__ico"><svg class="ico"><use href="#i-lock"/></svg></span><div><strong>Secure checkout</strong><span>Orders queued reliably through RabbitMQ</span></div></div>
+        <div class="perk"><span class="perk__ico"><svg class="ico"><use href="#i-star"/></svg></span><div><strong>Community ratings</strong><span>Every robot rated by real shoppers</span></div></div>
+        <div class="perk"><span class="perk__ico"><svg class="ico"><use href="#i-gauge"/></svg></span><div><strong>Scales with demand</strong><span>Pods autoscale when traffic spikes</span></div></div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section__head">
+            <div>
+                <span class="kicker">Categories</span>
+                <h2>Find your kind of robot</h2>
+            </div>
+            <a class="link-arrow" href="#!/shop">View all <svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+        <div class="catgrid">
+            <a class="catcard" ng-repeat="cat in shop.categories" href="#!/shop/{{ cat | encodeURIComponent }}" ng-class="'catcard--' + ($index % 3)">
+                <div>
+                    <h3>{{ cat }}</h3>
+                    <span>{{ categoryCount(cat) }} models</span>
+                    <span class="catcard__go">Explore <svg class="ico"><use href="#i-arrow"/></svg></span>
+                </div>
+                <img ng-src="{{ categoryImage(cat) }}" alt="">
+            </a>
+            <a class="catcard catcard--all" href="#!/shop">
+                <div>
+                    <h3>Whole fleet</h3>
+                    <span>{{ data.total }} models</span>
+                    <span class="catcard__go">Browse everything <svg class="ico"><use href="#i-arrow"/></svg></span>
+                </div>
+                <svg class="ico catcard__bigico"><use href="#i-grid"/></svg>
+            </a>
+        </div>
+    </div>
+</section>
+
+<section class="section section--tint">
+    <div class="container">
+        <div class="section__head">
+            <div>
+                <span class="kicker">Featured</span>
+                <h2>Best of the fleet</h2>
+            </div>
+            <a class="link-arrow" href="#!/shop">Shop all <svg class="ico"><use href="#i-arrow"/></svg></a>
+        </div>
+
+        <div class="grid" ng-if="data.loading">
+            <div class="pcard pcard--skeleton" ng-repeat="i in [1,2,3,4]"><div class="sk sk--media"></div><div class="pcard__body"><div class="sk sk--line"></div><div class="sk sk--line sk--short"></div></div></div>
+        </div>
+
+        <div class="empty" ng-if="data.error">
+            <svg class="ico"><use href="#i-activity"/></svg>
+            <h3>The catalogue is not answering</h3>
+            <p>The catalogue service may still be starting. Check the <a href="#!/status">system status</a> page.</p>
+        </div>
+
+        <div class="grid" ng-if="!data.loading && !data.error">
+            <product-card ng-repeat="p in data.featured track by p.sku" product="p"></product-card>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container cloudband">
+        <div class="cloudband__copy">
+            <span class="kicker kicker--light">Under the hood</span>
+            <h2>One storefront, eight microservices.</h2>
+            <p>Each part of this shop is its own container: Node.js, Java, Python, PHP and Go services talking to MongoDB, MySQL, Redis and RabbitMQ, deployed with Helm on Amazon EKS and scaled automatically.</p>
+            <div class="hero__cta">
+                <a class="btn btn--light" href="#!/status"><svg class="ico"><use href="#i-activity"/></svg> Live system status</a>
+                <a class="btn btn--outline-light" href="#!/about">See the architecture</a>
+            </div>
+        </div>
+        <ul class="cloudband__svc">
+            <li><b>web</b><span>Nginx</span></li>
+            <li><b>catalogue</b><span>Node.js</span></li>
+            <li><b>user</b><span>Node.js</span></li>
+            <li><b>cart</b><span>Node.js</span></li>
+            <li><b>shipping</b><span>Java</span></li>
+            <li><b>ratings</b><span>PHP</span></li>
+            <li><b>payment</b><span>Python</span></li>
+            <li><b>dispatch</b><span>Go</span></li>
+        </ul>
+    </div>
+</section>

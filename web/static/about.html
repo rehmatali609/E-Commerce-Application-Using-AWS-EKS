@@ -1,0 +1,81 @@
+<!-- architecture -->
+<section class="pagehead pagehead--tall">
+    <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="#!/">Home</a><svg class="ico"><use href="#i-chev"/></svg><span>Architecture</span></nav>
+        <span class="kicker">How it's built</span>
+        <h1>A cloud-native shop on Amazon EKS</h1>
+        <p class="lead">Robot Shop is split into eight independently deployable microservices. Each runs in its own container, is packaged with Helm and runs on a managed Kubernetes cluster that heals and scales itself.</p>
+    </div>
+</section>
+
+<section class="container">
+    <div class="arch card">
+        <div class="arch__row">
+            <div class="node node--user"><svg class="ico"><use href="#i-user"/></svg><b>Shopper</b><span>browser</span></div>
+        </div>
+        <div class="arch__arrow"><span>HTTP</span></div>
+        <div class="arch__row">
+            <div class="node node--edge"><svg class="ico"><use href="#i-cloud"/></svg><b>Application Load Balancer</b><span>AWS Load Balancer Controller · Ingress</span></div>
+        </div>
+        <div class="arch__arrow"></div>
+        <div class="arch__cluster">
+            <span class="arch__label">EKS cluster · namespace robot-shop</span>
+            <div class="arch__row">
+                <div class="node node--web"><svg class="ico"><use href="#i-server"/></svg><b>web</b><span>Nginx · UI + /api gateway</span></div>
+            </div>
+            <div class="arch__arrow arch__arrow--fan"></div>
+            <div class="arch__svcs">
+                <div class="node" ng-repeat="s in services | filter:{ name: '!web' }">
+                    <b>{{ s.name }}</b><span>{{ s.tech }}</span><em ng-if="s.store">{{ s.store }}</em>
+                </div>
+            </div>
+            <div class="arch__arrow"></div>
+            <div class="arch__stores">
+                <div class="node node--store"><svg class="ico"><use href="#i-box"/></svg><b>MongoDB</b><span>StatefulSet · EBS gp3</span></div>
+                <div class="node node--store"><svg class="ico"><use href="#i-box"/></svg><b>MySQL</b><span>StatefulSet · EBS gp3</span></div>
+                <div class="node node--store"><svg class="ico"><use href="#i-box"/></svg><b>Redis</b><span>StatefulSet · EBS gp3</span></div>
+                <div class="node node--store"><svg class="ico"><use href="#i-layers"/></svg><b>RabbitMQ</b><span>message queue</span></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section__head"><div><span class="kicker">Platform features</span><h2>What makes it cloud-native</h2></div></div>
+        <div class="features">
+            <div class="feature card" ng-repeat="f in features">
+                <span class="feature__ico"><svg class="ico"><use ng-attr-href="#{{ f.icon }}"/></svg></span>
+                <h3>{{ f.title }}</h3>
+                <p>{{ f.text }}</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="section section--tint">
+    <div class="container">
+        <div class="section__head"><div><span class="kicker">Services</span><h2>Polyglot by design</h2></div><a class="link-arrow" href="#!/status">Live status <svg class="ico"><use href="#i-arrow"/></svg></a></div>
+        <div class="tablewrap card">
+            <table class="table">
+                <thead><tr><th>Service</th><th>Language / runtime</th><th>Data store</th><th>Responsibility</th></tr></thead>
+                <tbody>
+                    <tr ng-repeat="s in services"><td><b class="mono">{{ s.name }}</b></td><td>{{ s.tech }}</td><td>{{ s.store || '—' }}</td><td>{{ s.note }}</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="section">
+    <div class="container">
+        <div class="section__head"><div><span class="kicker">Delivery pipeline</span><h2>From commit to cluster</h2></div></div>
+        <ol class="pipeline">
+            <li><span class="pipeline__n">1</span><b>Commit</b><span>Push to GitHub</span></li>
+            <li><span class="pipeline__n">2</span><b>Build &amp; scan</b><span>GitHub Actions builds every image and scans it with Trivy</span></li>
+            <li><span class="pipeline__n">3</span><b>Test</b><span>Deploys to a kind cluster and runs smoke and persistence tests</span></li>
+            <li><span class="pipeline__n">4</span><b>Publish</b><span>CodeBuild pushes images to Amazon ECR</span></li>
+            <li><span class="pipeline__n">5</span><b>Deploy</b><span>helm upgrade to EKS with rolling updates</span></li>
+        </ol>
+    </div>
+</section>

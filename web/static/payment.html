@@ -1,43 +1,66 @@
-<!-- payment template -->
-<div>
-    <h3>Review your order</h3>
-    <div ng-if="data.cart.total != 0">
-        <table>
-            <tr>
-                <th>QTY</th>
-                <th>Name</th>
-                <th>Sub Total</th>
-            </tr>
-            <tr ng-repeat="item in data.cart.items">
-                <td>{{ item.qty }}</td>
-                <td>{{ item.name }}</td>
-                <td class="currency">&euro;{{ (item.subtotal | number:2) }}</td>
-            </tr>
-            <tr>
-                <td colspan="3">&nbsp;</td>
-            </tr>
-            <tr>
-                <td>&nbsp;</td>
-                <td>Inc Tax</td>
-                <td class="currency">&euro;{{ (data.cart.tax | number:2) }}</td>
-            </tr>
-            <tr>
-                <td>&nbsp;</td>
-                <td>Total</td>
-                <td class="currency">&euro;{{ (data.cart.total | number:2) }}</td>
-            </tr>
-            <tr>
-                <td colspan="3">
-                    <button ng-disabled="data.buttonDisabled" ng-click="pay();">Pay Now</button>
-                </td>
-            </tr>
-        </table>
+<!-- payment -->
+<section class="container checkout">
+    <checkout-steps current="{{ data.done ? 4 : 3 }}"></checkout-steps>
+
+    <div class="success card" ng-if="data.done">
+        <div class="success__badge"><svg class="ico"><use href="#i-check"/></svg></div>
+        <h1>Thank you, your order is placed!</h1>
+        <p class="muted">Order number</p>
+        <p class="success__id mono">{{ data.orderid }}</p>
+        <p class="muted">Your order was sent to the dispatch service through RabbitMQ.
+            <span ng-if="session.user.name">You can find it in your <a href="#!/login">order history</a>.</span>
+            <span ng-if="!session.user.name"><a href="#!/login">Create an account</a> next time to keep an order history.</span></p>
+        <div class="success__cta">
+            <a class="btn btn--primary btn--lg" href="#!/shop">Continue shopping</a>
+            <a class="btn btn--ghost btn--lg" href="#!/login" ng-if="session.user.name">View my orders</a>
+        </div>
     </div>
-    <div class="message">
-        {{ data.message }}
+
+    <div ng-if="!data.done">
+        <div class="checkout__head">
+            <h1>Review and pay</h1>
+            <a class="link-arrow link-arrow--back" href="#!/shipping"><svg class="ico"><use href="#i-back"/></svg> Change shipping</a>
+        </div>
+
+        <div class="empty empty--page" ng-if="session.cart.total == 0">
+            <svg class="ico"><use href="#i-bag"/></svg>
+            <h3>Nothing to pay for</h3>
+            <p>Your cart is empty.</p>
+            <a class="btn btn--primary" href="#!/shop">Go shopping</a>
+        </div>
+
+        <div class="checkout__grid" ng-if="session.cart.total != 0">
+            <div class="card">
+                <h3 class="card__title">Items</h3>
+                <ul class="minilines minilines--lg">
+                    <li ng-repeat="item in session.items() track by item.sku">
+                        <img ng-src="/images/{{ item.sku }}.png" alt=""><span>{{ item.name }} <em class="muted">× {{ item.qty }}</em></span><b>&euro;{{ item.subtotal | number:2 }}</b>
+                    </li>
+                    <li class="minilines__ship" ng-if="session.shipping() > 0">
+                        <span class="minilines__ico"><svg class="ico"><use href="#i-truck"/></svg></span><span>Shipping</span><b>&euro;{{ session.shipping() | number:2 }}</b>
+                    </li>
+                </ul>
+                <div class="paynote">
+                    <svg class="ico"><use href="#i-card"/></svg>
+                    <div><strong>Demo payment</strong><span class="muted small">This is a demo shop: no card is charged. The payment service records the order and queues it for dispatch.</span></div>
+                </div>
+            </div>
+
+            <aside class="summary card">
+                <h3>Payment summary</h3>
+                <dl>
+                    <div><dt>Items</dt><dd>&euro;{{ session.goodsTotal() | number:2 }}</dd></div>
+                    <div><dt>Shipping</dt><dd>&euro;{{ session.shipping() | number:2 }}</dd></div>
+                    <div class="small muted"><dt>Includes VAT</dt><dd>&euro;{{ session.cart.tax | number:2 }}</dd></div>
+                    <div class="summary__total"><dt>Total</dt><dd>&euro;{{ session.cart.total | number:2 }}</dd></div>
+                </dl>
+                <div class="alert alert--error" ng-if="data.error">{{ data.error }}</div>
+                <button type="button" class="btn btn--primary btn--lg btn--block" ng-disabled="data.paying" ng-click="pay();">
+                    <span class="spinner spinner--light" ng-if="data.paying"></span>
+                    <svg class="ico" ng-if="!data.paying"><use href="#i-lock"/></svg>
+                    {{ data.paying ? 'Placing order…' : 'Pay €' + (session.cart.total | number:2) }}
+                </button>
+            </aside>
+        </div>
     </div>
-    <div ng-if="data.cont">
-        Thank you for your order
-        <a class="cont" href="#!/">Continue shopping</a>
-    </div>
-</div>
+</section>

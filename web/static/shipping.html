@@ -1,22 +1,67 @@
-<!-- shipping template -->
-<div>
-    <h3>Shipping information</h3>
-    <div>
-        Select country <select ng-change="countryChanged();" ng-model="data.selectedCountry" ng-options="opt.name for opt in data.countries track by opt.code"></select>
-    </div>
-    <div>
-        Enter location <input id="location" type="text" size="20" ng-model="data.selectedLocation" ng-disabled="data.disableCity"/>
-    </div>
-    <div>
-        <button ng-click="calcShipping();" ng-disabled="data.disableCalc">Calculate</button>
-    </div>
-    <!-- add in shipping distance and cost -->
-    <div ng-if="data.shipping">
-        <div>Distance {{ data.shipping.distance }}km</div>
-        <div>Cost &euro;{{ (data.shipping.cost | number:2) }}</div>
-        <div>
-            <button ng-click="confirmShipping();">Confirm</button>
-        </div>
-    </div>
-</div>
+<!-- shipping -->
+<section class="container checkout">
+    <checkout-steps current="2"></checkout-steps>
 
+    <div class="checkout__head">
+        <h1>Where should we ship?</h1>
+        <a class="link-arrow link-arrow--back" href="#!/cart"><svg class="ico"><use href="#i-back"/></svg> Back to cart</a>
+    </div>
+
+    <div class="checkout__grid">
+        <div class="card form">
+            <div class="field">
+                <label for="country">Country</label>
+                <label class="select select--block">
+                    <select id="country" ng-change="countryChanged();" ng-model="data.selectedCountry" ng-options="opt.name for opt in data.countries | orderBy:'name' track by opt.code">
+                        <option value="">Choose a country…</option>
+                    </select>
+                </label>
+            </div>
+            <div class="field">
+                <label for="location">City or town</label>
+                <div class="inputicon">
+                    <svg class="ico"><use href="#i-pin"/></svg>
+                    <input id="location" type="text" autocomplete="off" placeholder="{{ data.disableCity ? 'Choose a country first' : 'Type 3+ letters, e.g. Lon…' }}" ng-model="data.selectedLocation" ng-disabled="data.disableCity">
+                </div>
+                <span class="hint">Pick a city from the suggestions to get a quote.</span>
+            </div>
+
+            <button type="button" class="btn btn--ghost" ng-click="calcShipping();" ng-disabled="data.disableCalc || data.calculating" ng-if="!data.shipping">
+                <span class="spinner" ng-if="data.calculating"></span>
+                {{ data.calculating ? 'Calculating…' : 'Get shipping quote' }}
+            </button>
+
+            <div class="quote" ng-if="data.shipping">
+                <div class="quote__icon"><svg class="ico"><use href="#i-truck"/></svg></div>
+                <div class="quote__body">
+                    <span class="muted small">Delivering to</span>
+                    <strong>{{ data.selectedLocation }}, {{ data.selectedCountry.name }}</strong>
+                    <span class="muted small">{{ data.shipping.distance | number:0 }} km from our depot</span>
+                </div>
+                <div class="quote__price">
+                    <span class="price price--lg">&euro;{{ data.shipping.cost | number:2 }}</span>
+                    <span class="muted small">shipping</span>
+                </div>
+            </div>
+
+            <button type="button" class="btn btn--primary btn--lg btn--block" ng-if="data.shipping" ng-click="confirmShipping();" ng-disabled="data.confirming">
+                <span class="spinner spinner--light" ng-if="data.confirming"></span>
+                Continue to payment <svg class="ico"><use href="#i-arrow"/></svg>
+            </button>
+        </div>
+
+        <aside class="summary card">
+            <h3>In your cart</h3>
+            <ul class="minilines">
+                <li ng-repeat="item in session.items() track by item.sku">
+                    <img ng-src="/images/{{ item.sku }}.png" alt=""><span>{{ item.qty }} × {{ item.name }}</span><b>&euro;{{ item.subtotal | number:2 }}</b>
+                </li>
+            </ul>
+            <dl>
+                <div><dt>Subtotal</dt><dd>&euro;{{ session.goodsTotal() | number:2 }}</dd></div>
+                <div><dt>Shipping</dt><dd>{{ data.shipping ? '€' + (data.shipping.cost | number:2) : '—' }}</dd></div>
+                <div class="summary__total"><dt>Total</dt><dd>&euro;{{ (session.goodsTotal() + (data.shipping.cost || 0)) | number:2 }}</dd></div>
+            </dl>
+        </aside>
+    </div>
+</section>

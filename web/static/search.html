@@ -1,16 +1,25 @@
-<!-- search template -->
-<div>
-    <div ng-if="data.searchResults.length == 0">
-        Sorry nothing matches your search
+<!-- search results -->
+<section class="pagehead">
+    <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb"><a href="#!/">Home</a><svg class="ico"><use href="#i-chev"/></svg><span>Search</span></nav>
+        <h1>Results for “{{ data.text }}”</h1>
+        <p class="muted" ng-if="!data.loading">{{ data.searchResults.length }} {{ data.searchResults.length === 1 ? 'match' : 'matches' }} in names and descriptions</p>
     </div>
-    <div ng-if="data.searchResults.length != 0">
-        <h3>These ecellent candidates match your search</h3>
-        <table>
-            <tr ng-repeat="item in data.searchResults">
-                <td><a class="product" href="#!/product/{{ item.sku }}">{{ item.name }}</a></td>
-                <td>{{ item.description }}</td>
-                <td>&euro;{{ item.price }}</td>
-            </tr>
-        </table>
+</section>
+
+<section class="container shop">
+    <div class="grid" ng-if="data.loading">
+        <div class="pcard pcard--skeleton" ng-repeat="i in [1,2,3,4]"><div class="sk sk--media"></div><div class="pcard__body"><div class="sk sk--line"></div><div class="sk sk--line sk--short"></div></div></div>
     </div>
-</div>
+
+    <div class="empty" ng-if="!data.loading && data.searchResults.length == 0">
+        <svg class="ico"><use href="#i-search"/></svg>
+        <h3>Nothing matches your search</h3>
+        <p>Try a different word, like “droid”, “AI” or “mining”.</p>
+        <a class="btn btn--primary" href="#!/shop">Browse all robots</a>
+    </div>
+
+    <div class="grid" ng-if="data.searchResults.length != 0">
+        <product-card ng-repeat="p in data.searchResults track by p.sku" product="p"></product-card>
+    </div>
+</section>

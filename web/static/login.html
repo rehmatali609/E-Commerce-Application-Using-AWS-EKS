@@ -1,68 +1,110 @@
-<!-- login / register -->
-<div>
-    <div class="message">
-        {{ data.message }}
+<!-- sign in / register / account -->
+<section class="container auth" ng-if="!session.user.name">
+    <div class="auth__grid">
+        <div class="auth__aside">
+            <span class="kicker kicker--light">Your account</span>
+            <h2>Welcome to Robot Shop</h2>
+            <p>Sign in to keep your cart across visits and see every order you have placed.</p>
+            <ul class="ticks">
+                <li><svg class="ico"><use href="#i-check"/></svg> Your cart moves with you when you sign in</li>
+                <li><svg class="ico"><use href="#i-check"/></svg> Full order history</li>
+                <li><svg class="ico"><use href="#i-check"/></svg> Passwords handled by the user service, never stored in the browser</li>
+            </ul>
+            <img src="/images/STAN-1.png" alt="" class="auth__robot">
+        </div>
+
+        <div class="card auth__card">
+            <div class="tabs" role="tablist">
+                <button type="button" role="tab" ng-class="{ on: data.tab === 'login' }" ng-click="switchTab('login')">Sign in</button>
+                <button type="button" role="tab" ng-class="{ on: data.tab === 'register' }" ng-click="switchTab('register')">Create account</button>
+            </div>
+
+            <div class="alert alert--error" ng-if="data.message">{{ data.message }}</div>
+
+            <form class="form" ng-if="data.tab === 'login'" ng-submit="login()" novalidate>
+                <div class="field">
+                    <label for="li-name">User name</label>
+                    <input id="li-name" type="text" autocomplete="username" ng-model="data.name" placeholder="e.g. stan">
+                </div>
+                <div class="field">
+                    <label for="li-pass">Password</label>
+                    <input id="li-pass" type="password" autocomplete="current-password" ng-model="data.password" placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn--primary btn--lg btn--block" ng-disabled="data.busy">
+                    <span class="spinner spinner--light" ng-if="data.busy"></span> Sign in
+                </button>
+                <p class="hint center">New here? <a href="" ng-click="switchTab('register')">Create an account</a></p>
+            </form>
+
+            <form class="form" ng-if="data.tab === 'register'" ng-submit="register()" novalidate>
+                <div class="field">
+                    <label for="rg-name">User name</label>
+                    <input id="rg-name" type="text" autocomplete="username" ng-model="data.name" placeholder="Choose a user name">
+                </div>
+                <div class="field">
+                    <label for="rg-email">Email</label>
+                    <input id="rg-email" type="email" autocomplete="email" ng-model="data.email" placeholder="you@example.com">
+                </div>
+                <div class="field-row">
+                    <div class="field">
+                        <label for="rg-pass">Password</label>
+                        <input id="rg-pass" type="password" autocomplete="new-password" ng-model="data.password">
+                    </div>
+                    <div class="field">
+                        <label for="rg-pass2">Confirm password</label>
+                        <input id="rg-pass2" type="password" autocomplete="new-password" ng-model="data.password2"
+                               ng-class="{ invalid: data.password2 && data.password !== data.password2 }">
+                    </div>
+                </div>
+                <span class="hint danger" ng-if="data.password2 && data.password !== data.password2">Passwords do not match yet</span>
+                <button type="submit" class="btn btn--primary btn--lg btn--block" ng-disabled="data.busy">
+                    <span class="spinner spinner--light" ng-if="data.busy"></span> Create account
+                </button>
+                <p class="hint center">Already registered? <a href="" ng-click="switchTab('login')">Sign in</a></p>
+            </form>
+        </div>
+    </div>
+</section>
+
+<section class="container account" ng-if="session.user.name">
+    <div class="account__head card">
+        <span class="avatar avatar--lg">{{ session.user.name.charAt(0) | uppercase }}</span>
+        <div>
+            <h1>Hello, {{ session.user.name }}</h1>
+            <p class="muted">{{ session.user.email }}</p>
+        </div>
+        <button type="button" class="btn btn--ghost" ng-click="signOut()"><svg class="ico"><use href="#i-logout"/></svg> Sign out</button>
     </div>
 
-    <div ng-if="data.user.name === undefined">
-        <table class="credentials">
-            <tr>
-                <td>Name</td>
-                <td><input type="text" size="20" ng-model="data.name"/></td>
-            </tr>
-            <tr>
-                <td>Password</td>
-                <td><input type="password" size="20" ng-model="data.password"/></td>
-            </tr>
-            <tr>
-                <td colspan="2" class="centre"><button type="button" ng-click="login();">Login</button></td>
-            </tr>
-        </table>
-
-        <table class="credentials">
-            <tr>
-                <td>Name</td>
-                <td><input type="text" size="20" ng-model="data.name"/></td>
-            </tr>
-            <tr>
-                <td>Email</td>
-                <td><input type="email" size="20" ng-model="data.email"/></td>
-            </tr>
-            <tr>
-                <td>Password</td>
-                <td><input type="password" size="20" ng-model="data.password"/></td>
-            </tr>
-            <tr>
-                <td>Confirm Password</td>
-                <td><input type="password" size="20" ng-model="data.password2"/></td>
-            </tr>
-            <tr>
-                <td colspan="2" class="centre"><button type="button" ng-click="register();">Register</button></td>
-            </tr>
-        </table>
+    <div class="kpis">
+        <div class="kpi card"><span class="kpi__label">Orders</span><span class="kpi__value">{{ data.orderHistory.length || 0 }}</span></div>
+        <div class="kpi card"><span class="kpi__label">Total spent</span><span class="kpi__value">&euro;{{ totalSpent() | number:2 }}</span></div>
+        <div class="kpi card"><span class="kpi__label">In your cart</span><span class="kpi__value">{{ session.count() }} <a class="small" href="#!/cart" ng-if="session.count() > 0">view</a></span></div>
     </div>
 
-    <div ng-if="data.user.name !== undefined">
-        <h3>Greetings {{ data.user.name }}</h3>
-        <p>Email - {{ data.user.email }}</p>
-        <h3>Order History</h3>
-        <table>
-            <tr>
-                <th>Order ID</th>
-                <th>Items</th>
-                <th>Total</th>
-            </tr>
-            <tr ng-repeat="hist in data.orderHistory">
-                <td>{{ hist.orderid }}</td>
-                <td>
-                    <ul>
-                        <li ng-repeat="item in hist.cart.items">{{ item.name }}</li>
-                    </ul>
-                </td>
-                <td>
-                    &euro;{{ hist.cart.total }}
-                </td>
-            </tr>
-        </table>
+    <h2 class="account__title">Order history</h2>
+
+    <div class="card" ng-if="data.orderHistory === null"><div class="sk sk--line"></div><div class="sk sk--line sk--short"></div></div>
+
+    <div class="empty" ng-if="data.orderHistory.length === 0">
+        <svg class="ico"><use href="#i-box"/></svg>
+        <h3>No orders yet</h3>
+        <p>When you place an order it will show up here.</p>
+        <a class="btn btn--primary" href="#!/shop">Find a robot</a>
     </div>
-</div>
+
+    <div class="orders">
+        <article class="order card" ng-repeat="hist in data.orderHistory">
+            <header class="order__head">
+                <div><span class="muted small">Order</span><span class="mono order__id">{{ hist.orderid }}</span></div>
+                <span class="badge badge--ok"><svg class="ico"><use href="#i-check"/></svg> Placed</span>
+                <span class="price">&euro;{{ hist.cart.total | number:2 }}</span>
+            </header>
+            <ul class="order__items">
+                <li ng-repeat="item in lineItems(hist)">
+                    <img ng-src="/images/{{ item.sku }}.png" alt=""><span>{{ item.qty }} × {{ item.name }}</span>
+                </li>
+            </ul>
+        </article>
+    </div>
+</section>
