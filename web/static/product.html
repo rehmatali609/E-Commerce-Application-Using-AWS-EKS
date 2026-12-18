@@ -23,13 +23,14 @@
         <span>{{ data.product.name }}</span>
     </nav>
 
-    <div class="pdp__grid">
+    <div class="pdp__bento">
         <div class="pdp__media">
+            <span class="orb orb--1"></span><span class="orb orb--2"></span>
             <img ng-src="/images/{{ data.product.sku }}.png" alt="{{ data.product.name }}">
             <span class="pdp__sku mono">SKU {{ data.product.sku }}</span>
         </div>
 
-        <div class="pdp__info">
+        <div class="pdp__info card">
             <div class="chips">
                 <a class="chip" ng-repeat="c in data.product.categories" href="#!/shop/{{ c | encodeURIComponent }}">{{ c }}</a>
             </div>
@@ -37,6 +38,7 @@
             <stars value="rating.avg_rating" count="rating.rating_count"></stars>
 
             <p class="pdp__desc">{{ data.product.description }}.</p>
+        </div>
 
             <div class="pdp__buy card">
                 <div class="pdp__price">
@@ -69,6 +71,15 @@
                 </ul>
             </div>
 
+            <div class="specs card">
+                <h3 class="card__title">At a glance</h3>
+                <dl>
+                    <div><dt>SKU</dt><dd class="mono">{{ data.product.sku }}</dd></div>
+                    <div><dt>Category</dt><dd>{{ data.product.categories[0] }}</dd></div>
+                    <div><dt>In stock</dt><dd>{{ data.product.instock }}</dd></div>
+                </dl>
+            </div>
+
             <div class="rate card">
                 <div>
                     <strong>Rate this robot</strong>
@@ -82,7 +93,6 @@
                     </button>
                 </div>
             </div>
-        </div>
     </div>
 
     <section class="related" ng-if="data.related.length">

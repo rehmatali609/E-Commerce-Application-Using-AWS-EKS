@@ -17,6 +17,13 @@ backend service, Helm value or smoke test had to change.
 | New: System status (`/status`) | none | Live health check of every service through the ingress, latency, auto-refresh every 10 s |
 | New: Architecture (`/about`) | none | Diagram of ALB, EKS, services and data stores, platform features, CI/CD pipeline |
 
+## Round 2: bento layout and new illustrations
+- The app sits in a rounded frame on a soft blue backdrop; the header has a pill search with a round search button, round icon buttons and an account pill.
+- The home page is a bento grid: a large hero tile with a rotating featured-robot carousel (auto-advances, prev/next, dots), a category tile, a tall spotlight tile (top rated once ratings exist), a "more robots" tile, a reach stat tile and a live system-status tile that health-checks the services.
+- Pill call-to-action buttons with a round arrow, rounder product cards with a corner arrow, and a product page laid out as tiles (image, details, buy box, at-a-glance specs, rating).
+- All 11 product images were redrawn as original 3D-style illustrations. They are generated from `web/art/robots.js` (SVG sources in `web/art/svg/`), so they can be edited and regenerated.
+- nginx now sends `Cache-Control: no-cache` for HTML templates, CSS and JS, and the CSS/JS links are versioned, so browsers pick up a new release straight away instead of showing a cached old design.
+
 ## UX fixes
 - The session id and signed-in user are kept in `localStorage`, so refreshing the page no longer loses the cart.
 - Registering now moves the anonymous cart to the new account (only login did before).

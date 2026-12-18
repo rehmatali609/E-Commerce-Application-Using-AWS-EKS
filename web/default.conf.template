@@ -25,12 +25,21 @@ server {
         try_files $uri =404;
     }
 
+    # CSS, JS and the page templates are revalidated on every load, so a new
+    # web image shows up at once instead of mixing with a cached old design
     location /css/ {
+        add_header Cache-Control "no-cache";
         try_files $uri =404;
     }
 
     location /js/ {
+        add_header Cache-Control "no-cache";
         try_files $uri =404;
+    }
+
+    location ~ \.html$ {
+        add_header Cache-Control "no-cache";
+        try_files $uri /index.html;
     }
 
     # SSI include file — must be accessible as a virtual path

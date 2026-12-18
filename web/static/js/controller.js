@@ -244,6 +244,7 @@
                 '<article class="pcard" ng-class="{ \'pcard--out\': product.instock == 0 }">' +
                   '<a class="pcard__media" href="#!/product/{{ product.sku | encodeURIComponent }}">' +
                     '<img ng-src="/images/{{ product.sku }}.png" alt="{{ product.name }}" loading="lazy">' +
+                    '<span class="cornerbtn" aria-hidden="true"><svg class="ico"><use href="#i-up"/></svg></span>' +
                     '<span class="badge badge--out" ng-if="product.instock == 0">Sold out</span>' +
                     '<span class="badge badge--low" ng-if="product.instock > 0 && product.instock <= 5">Only {{ product.instock }} left</span>' +
                   '</a>' +
@@ -348,23 +349,81 @@
     }]);
 
     // ------------------------------------------------------------------ home
-    robotshop.controller('homeform', ['$scope', 'shop', function($scope, shop) {
+    robotshop.controller('homeform', ['$scope', '$http', '$interval', '$timeout', '$q', 'shop', function($scope, $http, $interval, $timeout, $q, shop) {
         $scope.shop = shop;
-        $scope.data = { featured: [], loading: true, error: false };
-
-        $scope.categoryCount = function(cat) { return shop.inCategory(cat).length; };
-        $scope.categoryImage = function(cat) {
-            var p = shop.inCategory(cat)[0];
-            return p ? '/images/' + p.sku + '.png' : '/images/placeholder.png';
+        $scope.data = {
+            featured: [], heroes: [], more: [], heroIdx: 0, swap: false,
+            loading: true, error: false, paused: false,
+            spotlight: null, spotlightLabel: 'Top rated',
+            health: { up: 0, total: 6, checked: false, list: [] }
         };
 
+        $scope.categoryCount = function(cat) { return shop.inCategory(cat).length; };
+
+        // ---- hero carousel
+        $scope.hero = function() { return $scope.data.heroes[$scope.data.heroIdx]; };
+        $scope.go = function(i) {
+            var n = $scope.data.heroes.length;
+            if(!n) { return; }
+            $scope.data.swap = true;
+            $timeout(function() {
+                $scope.data.heroIdx = (i + n) % n;
+                $scope.data.swap = false;
+            }, 180);
+        };
+        $scope.next = function() { $scope.go($scope.data.heroIdx + 1); };
+        $scope.prev = function() { $scope.go($scope.data.heroIdx - 1); };
+        $scope.pause = function(p) { $scope.data.paused = p; };
+        var rotate = $interval(function() {
+            if(!$scope.data.paused) { $scope.next(); }
+        }, 6000);
+        $scope.$on('$destroy', function() { $interval.cancel(rotate); });
+
+        // ---- spotlight: best-rated robot once ratings arrive, else the newest in stock
+        function pickSpotlight(products) {
+            var rated = products.filter(function(p) { return (shop.ratings[p.sku] || {}).rating_count > 0; })
+                .sort(function(a, b) { return shop.ratings[b.sku].avg_rating - shop.ratings[a.sku].avg_rating; });
+            if(rated.length) {
+                $scope.data.spotlight = rated[0];
+                $scope.data.spotlightLabel = 'Top rated · ' + shop.ratings[rated[0].sku].avg_rating.toFixed(1) + ' ★';
+            } else if(!$scope.data.spotlight) {
+                $scope.data.spotlight = products.filter(function(p) { return p.instock > 0; }).slice(-1)[0] || products[0];
+                $scope.data.spotlightLabel = 'Staff pick';
+            }
+        }
+
+        // ---- live health of the microservices for the status tile
+        var checks = [
+            { name: 'catalogue', path: '/api/catalogue/health' },
+            { name: 'user',      path: '/api/user/health' },
+            { name: 'cart',      path: '/api/cart/health' },
+            { name: 'shipping',  path: '/api/shipping/health' },
+            { name: 'ratings',   path: '/api/ratings/_health' },
+            { name: 'payment',   path: '/api/payment/health' }
+        ];
+        $q.all(checks.map(function(c) {
+            return $http.get(c.path, { transformResponse: angular.identity }).then(function() { return { name: c.name, ok: true }; },
+                function() { return { name: c.name, ok: false }; });
+        })).then(function(list) {
+            $scope.data.health = {
+                list: list,
+                up: list.filter(function(s) { return s.ok; }).length,
+                total: list.length,
+                checked: true
+            };
+        });
+
         shop.loadProducts().then(function(products) {
-            // in-stock robots first, most expensive first: a "featured" shelf
-            $scope.data.featured = products.slice().sort(function(a, b) {
+            var byValue = products.slice().sort(function(a, b) {
                 return (b.instock > 0) - (a.instock > 0) || b.price - a.price;
-            }).slice(0, 8);
-            $scope.data.heroes = products.filter(function(p) { return p.instock > 0; }).slice(0, 3);
+            });
+            $scope.data.featured = byValue.slice(0, 8);
+            $scope.data.heroes = byValue.filter(function(p) { return p.instock > 0; }).slice(0, 5);
+            $scope.data.more = byValue.slice(5, 8);
             $scope.data.total = products.length;
+            shop.loadRatings(products);
+            pickSpotlight(products);
+            $scope.$watch(function() { return shop.ratings; }, function() { pickSpotlight(products); }, true);
         }).catch(function() {
             $scope.data.error = true;
         }).finally(function() { $scope.data.loading = false; });
