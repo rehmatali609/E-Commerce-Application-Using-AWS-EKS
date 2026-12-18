@@ -1,0 +1,43 @@
+# 2026-12-18T18:51:47
+NAME        REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+cart        Deployment/cart        cpu: 1%/50%   1         4         1          17h
+catalogue   Deployment/catalogue   cpu: 1%/50%   1         4         1          17h
+payment     Deployment/payment     cpu: 1%/50%   1         4         1          17h
+ratings     Deployment/ratings     cpu: 1%/60%   1         3         1          20m
+shipping    Deployment/shipping    cpu: 2%/70%   1         3         1          20m
+user        Deployment/user        cpu: 1%/50%   1         4         1          17h
+web         Deployment/web         cpu: 1%/50%   1         4         1          17h
+
+NAME                        READY   STATUS    RESTARTS     AGE   IP               NODE                                               NOMINATED NODE   READINESS GATES
+cart-6c797cf98d-bqj62       1/1     Running   0            17h   192.168.86.245   ip-192-168-67-0.ap-southeast-2.compute.internal    <none>           <none>
+catalogue-f878cf98f-q4lb7   1/1     Running   0            17h   192.168.12.115   ip-192-168-12-10.ap-southeast-2.compute.internal   <none>           <none>
+dispatch-6f56d8b6-sghvt     1/1     Running   0            17h   192.168.92.42    ip-192-168-67-0.ap-southeast-2.compute.internal    <none>           <none>
+loadtest-4wdgf              1/1     Running   0            18m   192.168.87.237   ip-192-168-67-0.ap-southeast-2.compute.internal    <none>           <none>
+mongodb-0                   1/1     Running   0            17h   192.168.92.165   ip-192-168-67-0.ap-southeast-2.compute.internal    <none>           <none>
+mysql-0                     1/1     Running   0            17h   192.168.28.119   ip-192-168-12-10.ap-southeast-2.compute.internal   <none>           <none>
+payment-b6c4656d4-pxj6g     1/1     Running   0            16h   192.168.15.203   ip-192-168-12-10.ap-southeast-2.compute.internal   <none>           <none>
+rabbitmq-0                  1/1     Running   0            17h   192.168.0.169    ip-192-168-12-10.ap-southeast-2.compute.internal   <none>           <none>
+ratings-787cdd4568-w8hf4    1/1     Running   0            17h   192.168.85.221   ip-192-168-67-0.ap-southeast-2.compute.internal    <none>           <none>
+redis-0                     1/1     Running   0            17h   192.168.86.226   ip-192-168-67-0.ap-southeast-2.compute.internal    <none>           <none>
+shipping-646966f5fd-wkwr5   1/1     Running   3 (9m ago)   18m   192.168.11.60    ip-192-168-12-10.ap-southeast-2.compute.internal   <none>           <none>
+user-64985c87dc-s9txt       1/1     Running   0            17h   192.168.29.253   ip-192-168-12-10.ap-southeast-2.compute.internal   <none>           <none>
+web-5f95dcdcc5-cnh6f        1/1     Running   0            20m   192.168.6.236    ip-192-168-12-10.ap-southeast-2.compute.internal   <none>           <none>
+
+NAME                        CPU(cores)   MEMORY(bytes)   
+cart-6c797cf98d-bqj62       1m           59Mi            
+catalogue-f878cf98f-q4lb7   1m           59Mi            
+dispatch-6f56d8b6-sghvt     1m           9Mi             
+loadtest-4wdgf              0m           2Mi             
+mongodb-0                   3m           68Mi            
+mysql-0                     5m           206Mi           
+payment-b6c4656d4-pxj6g     1m           44Mi            
+rabbitmq-0                  3m           98Mi            
+ratings-787cdd4568-w8hf4    1m           165Mi           
+redis-0                     2m           4Mi             
+shipping-646966f5fd-wkwr5   3m           358Mi           
+user-64985c87dc-s9txt       1m           41Mi            
+web-5f95dcdcc5-cnh6f        1m           5Mi             
+
+NAME                                               CPU(cores)   CPU(%)   MEMORY(bytes)   MEMORY(%)   
+ip-192-168-12-10.ap-southeast-2.compute.internal   176m         9%       2266Mi          72%         
+ip-192-168-67-0.ap-southeast-2.compute.internal    123m         6%       1572Mi          50%         

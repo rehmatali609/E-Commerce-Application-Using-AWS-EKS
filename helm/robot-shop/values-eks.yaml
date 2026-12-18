@@ -32,6 +32,14 @@ web:
 services:
   payment:
     gateway: "http://web:8080/"
+  # The first load test (docs/evidence/) showed shipping pinned at its 1-CPU
+  # limit while every HPA-managed service stayed under 20%. shipping and
+  # ratings therefore also scale on EKS. Each shipping replica (JVM) needs
+  # about 450 Mi, so it is capped at 3.
+  shipping:
+    hpa: { enabled: true, minReplicas: 1, maxReplicas: 3, targetCPU: 70 }
+  ratings:
+    hpa: { enabled: true, minReplicas: 1, maxReplicas: 3, targetCPU: 60 }
 
 # Public Application Load Balancer through the AWS Load Balancer Controller
 ingress:

@@ -26,6 +26,9 @@ class UserBehavior(HttpUser):
         "60.242.161.215"
     ]
 
+    city_prefixes = ['san', 'new', 'ber', 'par', 'mar', 'lon', 'bad', 'sta', 'kar', 'nov',
+                     'ist', 'mos', 'ham', 'ros', 'bel', 'car', 'mon', 'sai', 'por', 'val']
+
     def on_start(self):
         """ on_start is called when a Locust start before any task is scheduled """
         print('Starting')
@@ -63,28 +66,39 @@ class UserBehavior(HttpUser):
 
             # vote for item
             if randint(1, 10) <= 3:
-                self.client.put('/api/ratings/api/rate/{}/{}'.format(item['sku'], randint(1, 5)), headers={'x-forwarded-for': fake_ip})
+                self.client.put('/api/ratings/api/rate/{}/{}'.format(item['sku'], randint(1, 5)), name='/api/ratings/api/rate/[sku]/[n]', headers={'x-forwarded-for': fake_ip})
 
-            self.client.get('/api/catalogue/product/{}'.format(item['sku']), headers={'x-forwarded-for': fake_ip})
-            self.client.get('/api/ratings/api/fetch/{}'.format(item['sku']), headers={'x-forwarded-for': fake_ip})
-            self.client.get('/api/cart/add/{}/{}/1'.format(uniqueid, item['sku']), headers={'x-forwarded-for': fake_ip})
+            self.client.get('/api/catalogue/product/{}'.format(item['sku']), name='/api/catalogue/product/[sku]', headers={'x-forwarded-for': fake_ip})
+            self.client.get('/api/ratings/api/fetch/{}'.format(item['sku']), name='/api/ratings/api/fetch/[sku]', headers={'x-forwarded-for': fake_ip})
+            self.client.get('/api/cart/add/{}/{}/1'.format(uniqueid, item['sku']), name='/api/cart/add/[id]/[sku]/1', headers={'x-forwarded-for': fake_ip})
 
-        cart = self.client.get('/api/cart/cart/{}'.format(uniqueid), headers={'x-forwarded-for': fake_ip}).json()
+        cart = self.client.get('/api/cart/cart/{}'.format(uniqueid), name='/api/cart/cart/[id]', headers={'x-forwarded-for': fake_ip}).json()
         item = choice(cart['items'])
-        self.client.get('/api/cart/update/{}/{}/2'.format(uniqueid, item['sku']), headers={'x-forwarded-for': fake_ip})
+        self.client.get('/api/cart/update/{}/{}/2'.format(uniqueid, item['sku']), name='/api/cart/update/[id]/[sku]/2', headers={'x-forwarded-for': fake_ip})
 
         # country codes
         code = choice(self.client.get('/api/shipping/codes', headers={'x-forwarded-for': fake_ip}).json())
-        city = choice(self.client.get('/api/shipping/cities/{}'.format(code['code']), headers={'x-forwarded-for': fake_ip}).json())
+        # Like the web UI: type the first 3 letters of a city and pick from the
+        # autocomplete list (/match). The full /cities/{code} list is never used
+        # by the UI and returns up to 216,000 rows (Russia), which made the
+        # first EKS load test measure JSON serialisation instead of the shop.
+        city = None
+        for prefix in random.sample(self.city_prefixes, 5):
+            matches = self.client.get('/api/shipping/match/{}/{}'.format(code['code'], prefix), name='/api/shipping/match/[code]/[prefix]', headers={'x-forwarded-for': fake_ip}).json()
+            if matches:
+                city = choice(matches)
+                break
+        if city is None:
+            return
         print('code {} city {}'.format(code, city))
-        shipping = self.client.get('/api/shipping/calc/{}'.format(city['uuid']), headers={'x-forwarded-for': fake_ip}).json()
+        shipping = self.client.get('/api/shipping/calc/{}'.format(city['uuid']), name='/api/shipping/calc/[city]', headers={'x-forwarded-for': fake_ip}).json()
         shipping['location'] = '{} {}'.format(code['name'], city['name'])
         print('Shipping {}'.format(shipping))
         # POST
-        cart = self.client.post('/api/shipping/confirm/{}'.format(uniqueid), json=shipping, headers={'x-forwarded-for': fake_ip}).json()
+        cart = self.client.post('/api/shipping/confirm/{}'.format(uniqueid), json=shipping, name='/api/shipping/confirm/[id]', headers={'x-forwarded-for': fake_ip}).json()
         print('Final cart {}'.format(cart))
 
-        order = self.client.post('/api/payment/pay/{}'.format(uniqueid), json=cart, headers={'x-forwarded-for': fake_ip}).json()
+        order = self.client.post('/api/payment/pay/{}'.format(uniqueid), json=cart, name='/api/payment/pay/[id]', headers={'x-forwarded-for': fake_ip}).json()
         print('Order {}'.format(order))
 
     @task

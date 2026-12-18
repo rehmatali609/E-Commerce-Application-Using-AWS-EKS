@@ -1,0 +1,10 @@
+Method,Name,Error,Occurrences
+GET,/api/shipping/calc/[city],HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/calc/[city]'),8
+POST,/api/shipping/confirm/[id],HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/confirm/[id]'),3
+GET,/api/shipping/calc/[city],HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/[city]'),82
+GET,/api/shipping/codes,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/codes'),154
+GET,/api/shipping/cities/[code],HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/[code]'),32
+GET,/api/shipping/codes,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/codes'),627
+POST,/api/shipping/confirm/[id],HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/confirm/[id]'),34
+GET,/api/shipping/cities/[code],HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/[code]'),322
+GET,/api/shipping/cities/[code],HTTPError('500 Server Error:  for url: /api/shipping/cities/[code]'),5

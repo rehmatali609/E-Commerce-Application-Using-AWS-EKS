@@ -1,0 +1,7 @@
+LAST SEEN   TYPE      REASON                         OBJECT                             MESSAGE
+59m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/web        failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+59m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/web        invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+20m         Warning   FailedGetResourceMetric        horizontalpodautoscaler/web        failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+20m         Warning   FailedComputeMetricsReplicas   horizontalpodautoscaler/web        invalid metrics (1 invalid out of 1), first error is: failed to get cpu resource metric value: failed to get cpu utilization: did not receive metrics for targeted pods (pods might be unready)
+18m         Normal    SuccessfulRescale              horizontalpodautoscaler/shipping   New size: 3; reason: cpu resource utilization (percentage of request) above target
+5m13s       Normal    SuccessfulRescale              horizontalpodautoscaler/shipping   New size: 1; reason: All metrics below target

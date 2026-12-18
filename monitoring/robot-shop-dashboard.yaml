@@ -1,0 +1,49 @@
+# Grafana dashboard "Robot Shop on EKS", loaded by the Grafana sidecar
+# (label grafana_dashboard=1). Shows the load test's effect: CPU per service
+# against its request, HPA replicas, memory, network and restarts.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: robot-shop-dashboard
+  namespace: monitoring
+  labels:
+    grafana_dashboard: "1"
+data:
+  robot-shop.json: |
+    {
+      "title": "Robot Shop on EKS",
+      "uid": "robot-shop",
+      "timezone": "browser",
+      "refresh": "10s",
+      "time": { "from": "now-30m", "to": "now" },
+      "schemaVersion": 39,
+      "panels": [
+        { "type": "stat", "title": "Running pods (robot-shop)", "gridPos": { "x": 0, "y": 0, "w": 6, "h": 4 },
+          "targets": [ { "expr": "sum(kube_pod_status_phase{namespace=\"robot-shop\",phase=\"Running\"})" } ] },
+        { "type": "stat", "title": "Total HPA replicas", "gridPos": { "x": 6, "y": 0, "w": 6, "h": 4 },
+          "targets": [ { "expr": "sum(kube_horizontalpodautoscaler_status_current_replicas{namespace=\"robot-shop\"})" } ] },
+        { "type": "stat", "title": "CPU used (cores)", "gridPos": { "x": 12, "y": 0, "w": 6, "h": 4 }, "fieldConfig": { "defaults": { "decimals": 2 } },
+          "targets": [ { "expr": "sum(rate(container_cpu_usage_seconds_total{namespace=\"robot-shop\",container!=\"\"}[2m]))" } ] },
+        { "type": "stat", "title": "Container restarts (1h)", "gridPos": { "x": 18, "y": 0, "w": 6, "h": 4 },
+          "targets": [ { "expr": "sum(increase(kube_pod_container_status_restarts_total{namespace=\"robot-shop\"}[1h]))" } ] },
+        { "type": "timeseries", "title": "CPU use as % of request (HPA target 50%)", "gridPos": { "x": 0, "y": 4, "w": 12, "h": 9 },
+          "fieldConfig": { "defaults": { "unit": "percent" } },
+          "targets": [ { "legendFormat": "{{deployment}}", "expr": "100 * sum by (deployment) (label_replace(rate(container_cpu_usage_seconds_total{namespace=\"robot-shop\",container!=\"\"}[2m]), \"deployment\", \"$1\", \"pod\", \"^(.*)-[a-z0-9]+-[a-z0-9]+$\")) / sum by (deployment) (label_replace(kube_pod_container_resource_requests{namespace=\"robot-shop\",resource=\"cpu\"}, \"deployment\", \"$1\", \"pod\", \"^(.*)-[a-z0-9]+-[a-z0-9]+$\"))" } ] },
+        { "type": "timeseries", "title": "HPA replicas (current / desired)", "gridPos": { "x": 12, "y": 4, "w": 12, "h": 9 },
+          "fieldConfig": { "defaults": { "decimals": 0 } },
+          "targets": [
+            { "legendFormat": "{{horizontalpodautoscaler}} current", "expr": "kube_horizontalpodautoscaler_status_current_replicas{namespace=\"robot-shop\"}" },
+            { "legendFormat": "{{horizontalpodautoscaler}} desired", "expr": "kube_horizontalpodautoscaler_status_desired_replicas{namespace=\"robot-shop\"}" } ] },
+        { "type": "timeseries", "title": "Memory working set by pod", "gridPos": { "x": 0, "y": 13, "w": 12, "h": 8 },
+          "fieldConfig": { "defaults": { "unit": "bytes" } },
+          "targets": [ { "legendFormat": "{{pod}}", "expr": "sum by (pod) (container_memory_working_set_bytes{namespace=\"robot-shop\",container!=\"\"})" } ] },
+        { "type": "timeseries", "title": "Network received by pod", "gridPos": { "x": 12, "y": 13, "w": 12, "h": 8 },
+          "fieldConfig": { "defaults": { "unit": "Bps" } },
+          "targets": [ { "legendFormat": "{{pod}}", "expr": "sum by (pod) (rate(container_network_receive_bytes_total{namespace=\"robot-shop\"}[2m]))" } ] },
+        { "type": "timeseries", "title": "Node CPU and memory use", "gridPos": { "x": 0, "y": 21, "w": 24, "h": 7 },
+          "fieldConfig": { "defaults": { "unit": "percentunit", "max": 1 } },
+          "targets": [
+            { "legendFormat": "{{instance}} CPU", "expr": "1 - avg by (instance) (rate(node_cpu_seconds_total{mode=\"idle\"}[2m]))" },
+            { "legendFormat": "{{instance}} memory", "expr": "1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes" } ] }
+      ]
+    }

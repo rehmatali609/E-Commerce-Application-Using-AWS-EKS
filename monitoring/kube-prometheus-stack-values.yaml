@@ -1,0 +1,56 @@
+# kube-prometheus-stack (Prometheus Operator, Prometheus, Grafana,
+# kube-state-metrics, node-exporter) sized for the 2-node robot-shop cluster.
+# Installed by scripts/eks-monitoring.ps1 into the "monitoring" namespace.
+#
+# Cost: no extra AWS resources. Prometheus keeps 2 days of data on an
+# emptyDir (no EBS volume) and Grafana is reached through kubectl
+# port-forward, so no extra load balancer is created.
+
+alertmanager:
+  enabled: false                # no alert receivers in this project
+
+prometheus:
+  prometheusSpec:
+    retention: 2d
+    scrapeInterval: 15s
+    resources:
+      requests: { cpu: 100m, memory: 400Mi }
+      limits: { memory: 1Gi }
+    # pick up ServiceMonitors / PodMonitors from every namespace
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+
+grafana:
+  resources:
+    requests: { cpu: 50m, memory: 256Mi }
+    limits: { memory: 640Mi }        # 256 Mi was OOM-killed while rendering dashboards
+  # Grafana is only reachable through kubectl port-forward, so read-only
+  # anonymous viewing is safe and makes screenshots easy. Editing still
+  # needs the admin login (password in the grafana secret).
+  grafana.ini:
+    auth.anonymous:
+      enabled: true
+      org_role: Viewer
+  defaultDashboardsTimezone: browser
+  sidecar:
+    dashboards:
+      enabled: true
+      searchNamespace: ALL      # also load the robot-shop dashboard ConfigMap
+
+prometheusOperator:
+  resources:
+    requests: { cpu: 50m, memory: 64Mi }
+
+kube-state-metrics:
+  resources:
+    requests: { cpu: 20m, memory: 48Mi }
+
+prometheus-node-exporter:
+  resources:
+    requests: { cpu: 20m, memory: 24Mi }
+
+# EKS runs these control-plane parts itself; Prometheus cannot scrape them.
+kubeControllerManager: { enabled: false }
+kubeScheduler: { enabled: false }
+kubeEtcd: { enabled: false }
+kubeProxy: { enabled: false }

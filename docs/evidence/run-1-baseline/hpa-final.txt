@@ -1,0 +1,6 @@
+﻿NAME        REFERENCE              TARGETS       MINPODS   MAXPODS   REPLICAS   AGE
+cart        Deployment/cart        cpu: 2%/50%   1         4         1          17h
+catalogue   Deployment/catalogue   cpu: 1%/50%   1         4         1          17h
+payment     Deployment/payment     cpu: 1%/50%   1         4         1          17h
+user        Deployment/user        cpu: 1%/50%   1         4         1          17h
+web         Deployment/web         cpu: 1%/50%   1         4         1          17h

@@ -1,0 +1,44 @@
+# Locust load test that runs inside the cluster against the web service,
+# using load-gen/robot-shop.py (mounted from the ConfigMap "loadtest-script"
+# that scripts/eks-loadtest.ps1 creates). After the run the pod stays up for
+# 60 minutes so the CSV and HTML reports can be read out with kubectl exec.
+# USERS, SPAWN_RATE and RUN_TIME are filled in by the script.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: loadtest
+  namespace: robot-shop
+  labels:
+    app: loadtest
+spec:
+  backoffLimit: 0
+  ttlSecondsAfterFinished: 1800
+  template:
+    metadata:
+      labels:
+        app: loadtest
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: locust
+          image: locustio/locust:2.32.4
+          command: ["sh", "-c"]
+          args:
+            - >-
+              locust -f /scripts/robot-shop.py --host http://web:8080
+              --headless -u ${USERS} -r ${SPAWN_RATE} -t ${RUN_TIME}
+              --csv /tmp/results --html /tmp/report.html --only-summary;
+              echo LOADTEST-DONE; sleep 3600
+          env:
+            - { name: USERS, value: "__USERS__" }
+            - { name: SPAWN_RATE, value: "__SPAWN_RATE__" }
+            - { name: RUN_TIME, value: "__RUN_TIME__" }
+          resources:
+            requests: { cpu: 200m, memory: 128Mi }
+            limits: { memory: 512Mi }
+          volumeMounts:
+            - { name: script, mountPath: /scripts }
+      volumes:
+        - name: script
+          configMap:
+            name: loadtest-script

@@ -1,0 +1,116 @@
+﻿Method,Name,Error,Occurrences
+GET,/api/shipping/calc/4164523,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/4164523'),1
+GET,/api/shipping/calc/5353315,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/calc/5353315'),1
+GET,/api/shipping/calc/4592950,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/4592950'),1
+GET,/api/shipping/cities/ch,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/ch'),1
+GET,/api/shipping/cities/at,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/at'),7
+POST,/api/shipping/confirm/anonymous-477,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/confirm/anonymous-477'),1
+POST,/api/shipping/confirm/anonymous-1158,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/confirm/anonymous-1158'),1
+POST,/api/shipping/confirm/anonymous-624,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/confirm/anonymous-624'),1
+GET,/api/shipping/calc/3439931,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3439931'),1
+GET,/api/shipping/cities/at,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/at'),3
+GET,/api/shipping/calc/3756838,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3756838'),1
+GET,/api/shipping/cities/ch,HTTPError('500 Server Error:  for url: /api/shipping/cities/ch'),1
+GET,/api/shipping/cities/br,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/br'),4
+GET,/api/shipping/calc/5851384,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/calc/5851384'),1
+GET,/api/shipping/calc/5095676,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/5095676'),1
+GET,/api/shipping/cities/gb,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/gb'),5
+POST,/api/shipping/confirm/anonymous-414,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/confirm/anonymous-414'),1
+GET,/api/shipping/calc/5378925,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/5378925'),1
+GET,/api/shipping/calc/5664213,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/5664213'),1
+GET,/api/shipping/cities/it,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/it'),7
+GET,/api/shipping/calc/4004689,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/calc/4004689'),1
+GET,/api/shipping/calc/3400367,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3400367'),1
+POST,/api/shipping/confirm/anonymous-622,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/confirm/anonymous-622'),1
+GET,/api/shipping/calc/5358550,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/5358550'),1
+GET,/api/shipping/cities/jp,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/jp'),1
+GET,/api/shipping/calc/4047065,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/4047065'),1
+GET,/api/shipping/cities/pt,HTTPError('500 Server Error:  for url: /api/shipping/cities/pt'),1
+GET,/api/shipping/cities/ro,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/ro'),2
+GET,/api/shipping/cities/bg,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/bg'),10
+GET,/api/shipping/cities/de,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/de'),7
+GET,/api/shipping/calc/4170284,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/4170284'),1
+GET,/api/shipping/calc/4567416,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/4567416'),1
+GET,/api/shipping/cities/se,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/se'),6
+GET,/api/shipping/cities/hu,HTTPError('500 Server Error:  for url: /api/shipping/cities/hu'),1
+GET,/api/shipping/codes,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/codes'),459
+GET,/api/shipping/cities/fi,HTTPError('500 Server Error:  for url: /api/shipping/cities/fi'),3
+GET,/api/shipping/calc/5348487,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/5348487'),1
+GET,/api/shipping/cities/ca,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/ca'),3
+GET,/api/shipping/cities/dk,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/dk'),2
+GET,/api/shipping/calc/4169812,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/4169812'),1
+GET,/api/shipping/cities/us,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/us'),9
+GET,/api/shipping/calc/5352631,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/5352631'),1
+GET,/api/shipping/calc/3815257,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3815257'),1
+GET,/api/shipping/calc/5358361,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/5358361'),1
+GET,/api/shipping/cities/no,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/no'),2
+GET,/api/shipping/codes,HTTPError('500 Server Error:  for url: /api/shipping/codes'),11
+GET,/api/shipping/calc/3966693,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3966693'),1
+GET,/api/shipping/cities/ro,HTTPError('500 Server Error:  for url: /api/shipping/cities/ro'),1
+GET,/api/shipping/cities/tr,HTTPError('500 Server Error:  for url: /api/shipping/cities/tr'),1
+GET,/api/shipping/codes,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/codes'),950
+GET,/api/shipping/cities/cz,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/cz'),3
+GET,/api/shipping/cities/fi,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/fi'),2
+GET,/api/shipping/cities/dk,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/dk'),1
+GET,/api/shipping/cities/no,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/no'),8
+GET,/api/shipping/calc/3845122,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3845122'),1
+GET,/api/shipping/calc/4590210,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/4590210'),1
+GET,/api/shipping/cities/it,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/it'),3
+GET,/api/shipping/cities/ru,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/ru'),13
+POST,/api/shipping/confirm/anonymous-1157,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/confirm/anonymous-1157'),1
+GET,/api/shipping/cities/br,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/br'),2
+POST,/api/shipping/confirm/anonymous-479,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/confirm/anonymous-479'),1
+GET,/api/shipping/calc/3366739,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3366739'),1
+GET,/api/shipping/cities/ro,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/ro'),1
+GET,/api/shipping/cities/in,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/in'),4
+GET,/api/shipping/cities/ca,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/ca'),2
+GET,/api/shipping/cities/in,HTTPError('500 Server Error:  for url: /api/shipping/cities/in'),2
+GET,/api/shipping/calc/3198667,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3198667'),1
+POST,/api/shipping/confirm/anonymous-587,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/confirm/anonymous-587'),1
+GET,/api/shipping/calc/3206305,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3206305'),1
+GET,/api/shipping/cities/es,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/es'),8
+GET,/api/shipping/calc/5354623,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/5354623'),1
+GET,/api/shipping/cities/gb,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/gb'),2
+GET,/api/shipping/calc/5647603,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/5647603'),1
+GET,/api/shipping/calc/4163508,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/4163508'),1
+GET,/api/shipping/calc/5356722,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/5356722'),1
+GET,/api/shipping/calc/3397991,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3397991'),1
+GET,/api/shipping/cities/bg,HTTPError('500 Server Error:  for url: /api/shipping/cities/bg'),1
+GET,/api/shipping/calc/4594827,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/4594827'),1
+GET,/api/shipping/cities/fr,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/fr'),16
+POST,/api/shipping/confirm/anonymous-607,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/confirm/anonymous-607'),1
+GET,/api/shipping/cities/tr,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/tr'),1
+GET,/api/shipping/cities/fi,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/fi'),8
+GET,/api/shipping/cities/pt,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/pt'),2
+GET,/api/shipping/cities/pt,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/pt'),2
+GET,/api/shipping/cities/au,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/au'),2
+GET,/api/shipping/cities/fr,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/fr'),1
+GET,/api/shipping/calc/3846684,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3846684'),1
+GET,/api/shipping/cities/es,HTTPError('500 Server Error:  for url: /api/shipping/cities/es'),1
+GET,/api/shipping/calc/5375893,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/5375893'),1
+GET,/api/shipping/cities/es,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/es'),1
+GET,/api/shipping/calc/3845531,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3845531'),1
+GET,/api/shipping/cities/se,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/se'),4
+GET,/api/shipping/calc/5663748,HTTPError('500 Server Error:  for url: /api/shipping/calc/5663748'),1
+GET,/api/shipping/cities/dk,HTTPError('500 Server Error:  for url: /api/shipping/cities/dk'),1
+GET,/api/shipping/cities/de,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/de'),2
+GET,/api/shipping/cities/au,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/au'),5
+GET,/api/shipping/calc/3368931,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3368931'),1
+GET,/api/shipping/calc/4164543,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/4164543'),1
+GET,/api/shipping/cities/ca,HTTPError('500 Server Error:  for url: /api/shipping/cities/ca'),1
+GET,/api/shipping/cities/nl,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/nl'),1
+GET,/api/shipping/calc/3438666,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3438666'),1
+GET,/api/shipping/calc/3300594,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3300594'),1
+GET,/api/shipping/calc/4177056,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/4177056'),1
+GET,/api/shipping/calc/5095752,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/5095752'),1
+GET,/api/shipping/cities/jp,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/jp'),5
+GET,/api/shipping/calc/5368327,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/5368327'),1
+GET,/api/shipping/cities/tr,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/tr'),9
+GET,/api/shipping/calc/3924385,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/3924385'),1
+GET,/api/shipping/cities/us,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/us'),2
+GET,/api/shipping/cities/in,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/in'),5
+GET,/api/shipping/cities/bg,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/bg'),1
+GET,/api/shipping/calc/4169543,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/4169543'),1
+GET,/api/shipping/cities/nl,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/nl'),1
+GET,/api/shipping/cities/hu,HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/hu'),1
+GET,/api/shipping/cities/hu,HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/hu'),5

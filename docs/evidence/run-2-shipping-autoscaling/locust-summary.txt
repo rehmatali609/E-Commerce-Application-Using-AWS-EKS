@@ -1,0 +1,60 @@
+[2026-12-18 13:43:11,291] loadtest-4wdgf/INFO/locust.main: writing html report to file: /tmp/report.html
+[2026-12-18 13:43:11,293] loadtest-4wdgf/INFO/locust.main: Shutting down (exit code 1)
+Type     Name                                                                          # reqs      # fails |    Avg     Min     Max    Med |   req/s  failures/s
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+GET      /                                                                               1795     0(0.00%) |      5       1     233      3 |    2.99        0.00
+GET      /api/cart/add/[id]/[sku]/1                                                      3590     0(0.00%) |     16       7     217     14 |    5.99        0.00
+GET      /api/cart/cart/[id]                                                             1795     0(0.00%) |      6       3     230      5 |    2.99        0.00
+GET      /api/cart/update/[id]/[sku]/2                                                   1795     0(0.00%) |      7       3     244      6 |    2.99        0.00
+GET      /api/catalogue/categories                                                       1795     0(0.00%) |      6       3     170      5 |    2.99        0.00
+GET      /api/catalogue/product/[sku]                                                    3590     0(0.00%) |      7       3     395      6 |    5.99        0.00
+GET      /api/catalogue/products                                                         1795     0(0.00%) |      6       3     103      5 |    2.99        0.00
+POST     /api/payment/pay/[id]                                                            337     0(0.00%) |     46      17     398     36 |    0.56        0.00
+GET      /api/ratings/api/fetch/[sku]                                                    3590     0(0.00%) |     19       9     465     17 |    5.99        0.00
+PUT      /api/ratings/api/rate/[sku]/[n]                                                 1062     0(0.00%) |     32      17     203     29 |    1.77        0.00
+GET      /api/shipping/calc/[city]                                                        471   90(19.11%) |  11895       7   60513     67 |    0.79        0.15
+GET      /api/shipping/cities/[code]                                                      848  359(42.33%) |  26925      19   81454   3700 |    1.41        0.60
+GET      /api/shipping/codes                                                             1689  781(46.24%) |  29512       1   64581  34000 |    2.82        1.30
+POST     /api/shipping/confirm/[id]                                                       374    37(9.89%) |   6876       7   60079     44 |    0.62        0.06
+POST     /api/user/login                                                                 1814     0(0.00%) |     10       3     576      7 |    3.03        0.00
+GET      /api/user/uniqueid                                                              1795     0(0.00%) |      6       2     103      5 |    2.99        0.00
+--------|----------------------------------------------------------------------------|-------|-------------|-------|-------|-------|-------|--------|-----------
+         Aggregated                                                                     28135  1267(4.50%) |   2884       1   81454      9 |   46.94        2.11
+
+Response time percentiles (approximated)
+Type     Name                                                                                  50%    66%    75%    80%    90%    95%    98%    99%  99.9% 99.99%   100% # reqs
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+GET      /                                                                                       3      4      5      5      8     12     20     52    190    230    230   1795
+GET      /api/cart/add/[id]/[sku]/1                                                             14     16     18     19     22     26     35     48    200    220    220   3590
+GET      /api/cart/cart/[id]                                                                     5      6      7      7      9     12     16     22    100    230    230   1795
+GET      /api/cart/update/[id]/[sku]/2                                                           6      7      8      9     11     14     17     24    120    240    240   1795
+GET      /api/catalogue/categories                                                               5      6      7      7      9     12     16     21     95    170    170   1795
+GET      /api/catalogue/product/[sku]                                                            6      7      7      8     11     14     18     30    110    400    400   3590
+GET      /api/catalogue/products                                                                 5      6      6      7      9     11     16     21    100    100    100   1795
+POST     /api/payment/pay/[id]                                                                  36     45     51     58     81    110    170    220    400    400    400    337
+GET      /api/ratings/api/fetch/[sku]                                                           17     19     21     22     27     32     42     58    210    470    470   3590
+PUT      /api/ratings/api/rate/[sku]/[n]                                                        29     32     35     37     44     52     71     92    170    200    200   1062
+GET      /api/shipping/calc/[city]                                                              67    250    670   3900  60000  60000  60000  60000  61000  61000  61000    471
+GET      /api/shipping/cities/[code]                                                          3700  60000  60000  60000  60000  60000  60000  60000  81000  81000  81000    848
+GET      /api/shipping/codes                                                                 34000  60000  60000  60000  60000  60000  60000  60000  64000  65000  65000   1689
+POST     /api/shipping/confirm/[id]                                                             44    110    410    820  55000  60000  60000  60000  60000  60000  60000    374
+POST     /api/user/login                                                                         7      9     10     11     15     21     41     84    350    580    580   1814
+GET      /api/user/uniqueid                                                                      5      6      7      7     10     13     18     30     88    100    100   1795
+--------|--------------------------------------------------------------------------------|--------|------|------|------|------|------|------|------|------|------|------|------
+         Aggregated                                                                              9     14     18     22     53   9400  60000  60000  60000  69000  81000  28135
+
+Error report
+# occurrences      Error                                                                                               
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+154                GET /api/shipping/codes: HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/codes')    
+322                GET /api/shipping/cities/[code]: HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/cities/[code]')
+5                  GET /api/shipping/cities/[code]: HTTPError('500 Server Error:  for url: /api/shipping/cities/[code]')
+34                 POST /api/shipping/confirm/[id]: HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/confirm/[id]')
+82                 GET /api/shipping/calc/[city]: HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/calc/[city]')
+627                GET /api/shipping/codes: HTTPError('504 Server Error: Gateway Time-out for url: /api/shipping/codes')
+32                 GET /api/shipping/cities/[code]: HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/cities/[code]')
+8                  GET /api/shipping/calc/[city]: HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/calc/[city]')
+3                  POST /api/shipping/confirm/[id]: HTTPError('502 Server Error: Bad Gateway for url: /api/shipping/confirm/[id]')
+------------------|---------------------------------------------------------------------------------------------------------------------------------------------
+
+LOADTEST-DONE

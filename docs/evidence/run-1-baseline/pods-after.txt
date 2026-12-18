@@ -1,0 +1,14 @@
+﻿NAME                        READY   STATUS    RESTARTS        AGE
+cart-6c797cf98d-bqj62       1/1     Running   0               17h
+catalogue-f878cf98f-q4lb7   1/1     Running   0               17h
+dispatch-6f56d8b6-sghvt     1/1     Running   0               17h
+loadtest-jv24m              1/1     Running   0               16m
+mongodb-0                   1/1     Running   0               17h
+mysql-0                     1/1     Running   0               17h
+payment-b6c4656d4-pxj6g     1/1     Running   0               16h
+rabbitmq-0                  1/1     Running   0               17h
+ratings-787cdd4568-w8hf4    1/1     Running   0               16h
+redis-0                     1/1     Running   0               17h
+shipping-646966f5fd-lqg8z   1/1     Running   8 (6m36s ago)   17h
+user-64985c87dc-s9txt       1/1     Running   0               17h
+web-5f95dcdcc5-gl4tw        1/1     Running   0               38m
